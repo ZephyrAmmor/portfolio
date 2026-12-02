@@ -8,6 +8,7 @@ import * as runtime from "react/jsx-runtime";
 import rehypeKatex from "rehype-katex";
 import rehypePrettyCode from "rehype-pretty-code";
 import remarkMath from "remark-math";
+import { codeThemes } from "@/lib/code-theme";
 
 const writingDirectory = path.join(process.cwd(), "content", "writing");
 
@@ -80,7 +81,7 @@ export async function getWritingPostContent(
     remarkPlugins: [remarkMath],
     rehypePlugins: [
       [rehypeKatex, { output: "htmlAndMathml" }],
-      [rehypePrettyCode, { theme: "monokai" }],
+      [rehypePrettyCode, { theme: codeThemes }],
     ],
   });
   const { default: Content } = await run(compiled, {

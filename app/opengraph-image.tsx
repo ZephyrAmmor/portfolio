@@ -9,29 +9,109 @@ export default function OpenGraphImage() {
   return new ImageResponse(
     <div
       style={{
-        background: "#f1efe9",
-        color: "#20231f",
+        background: "#f5f5f6",
+        backgroundImage:
+          "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(17, 17, 19, 0.06), transparent 70%)",
+        color: "#111113",
         display: "flex",
-        flexDirection: "column",
         height: "100%",
-        justifyContent: "space-between",
-        padding: "72px",
+        padding: "44px",
         width: "100%",
       }}
     >
-      <div style={{ display: "flex", fontSize: 28, letterSpacing: 2 }}>
-        ABDUL SAMAD
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-        <div style={{ display: "flex", fontSize: 72, fontWeight: 700 }}>
-          Software, learning, and intelligent systems.
+      <div
+        style={{
+          background: "#ffffff",
+          border: "1px solid rgba(17, 17, 19, 0.1)",
+          borderRadius: "36px",
+          boxShadow: "0 18px 50px rgba(17, 17, 19, 0.06)",
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          justifyContent: "space-between",
+          padding: "56px 64px",
+          width: "100%",
+        }}
+      >
+        <div
+          style={{
+            alignItems: "center",
+            display: "flex",
+            justifyContent: "space-between",
+            width: "100%",
+          }}
+        >
+          <div
+            style={{
+              background: "#ececee",
+              border: "1px solid rgba(17, 17, 19, 0.08)",
+              borderRadius: "999px",
+              color: "#111113",
+              display: "flex",
+              fontSize: 20,
+              fontWeight: 600,
+              letterSpacing: "0.06em",
+              padding: "10px 22px",
+            }}
+          >
+            ABDUL SAMAD
+          </div>
+          <div
+            style={{
+              color: "#6e6e76",
+              display: "flex",
+              fontSize: 20,
+              letterSpacing: "0.03em",
+            }}
+          >
+            PORTFOLIO &amp; NOTEBOOK
+          </div>
         </div>
-        <div style={{ color: "#526257", display: "flex", fontSize: 30 }}>
-          Portfolio and notebook by Abdul Samad.
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div
+            style={{
+              color: "#111113",
+              display: "flex",
+              fontSize: 68,
+              fontWeight: 600,
+              letterSpacing: "-0.045em",
+              lineHeight: 1.04,
+              maxWidth: "920px",
+            }}
+          >
+            Software, learning, and intelligent systems.
+          </div>
+          <div
+            style={{
+              color: "#6e6e76",
+              display: "flex",
+              fontSize: 28,
+              letterSpacing: "-0.01em",
+              lineHeight: 1.45,
+            }}
+          >
+            Notes on systems programming, mathematics, and software engineering.
+          </div>
         </div>
-      </div>
-      <div style={{ color: "#526257", display: "flex", fontSize: 24 }}>
-        {siteConfig.url.replace(/^https?:\/\//, "")}
+
+        <div
+          style={{
+            alignItems: "center",
+            borderTop: "1px solid rgba(17, 17, 19, 0.1)",
+            display: "flex",
+            justifyContent: "space-between",
+            paddingTop: "24px",
+            width: "100%",
+          }}
+        >
+          <div style={{ color: "#111113", display: "flex", fontSize: 22, fontWeight: 500 }}>
+            {siteConfig.url.replace(/^https?:\/\//, "")}
+          </div>
+          <div style={{ color: "#6e6e76", display: "flex", fontSize: 20 }}>
+            @amorzephyr
+          </div>
+        </div>
       </div>
     </div>,
     { ...size },

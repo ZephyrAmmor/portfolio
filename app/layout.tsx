@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/metadata";
+import { Fredoka } from "next/font/google";
 import { Literata } from "next/font/google";
 import "./globals.css";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  variable: "--font-fredoka",
+  display: "swap",
+});
 
 const literata = Literata({
   subsets: ["latin"],
@@ -95,7 +102,11 @@ const structuredData = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={literata.variable}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${fredoka.variable} ${literata.variable}`}
+    >
       <body>
         {children}
         <script type="application/ld+json">

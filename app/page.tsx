@@ -20,7 +20,6 @@ export default function Home() {
           aria-labelledby="hero-title"
           data-reveal
         >
-          <div className={styles.heroGlow} />
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>Computer science student · Multan</p>
             <h1 id="hero-title">
@@ -45,6 +44,17 @@ export default function Home() {
           <div className={styles.scrollHint}>
             Scroll to explore <span>↓</span>
           </div>
+          <figure className={styles.heroMedia}>
+            <Image
+              src="/profile.webp"
+              alt="Portrait of Abdul Samad"
+              width={760}
+              height={950}
+              loading="eager"
+              priority
+              sizes="(max-width: 900px) 280px, 380px"
+            />
+          </figure>
         </section>
 
         <section

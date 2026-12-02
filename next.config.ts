@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { codeThemes } from "./lib/code-theme";
 
 const withMDX = createMDX({
   options: {
@@ -9,7 +10,7 @@ const withMDX = createMDX({
     ],
     rehypePlugins: [
       ["rehype-katex", { output: "htmlAndMathml" }],
-      ["rehype-pretty-code", { theme: "monokai" }],
+      ["rehype-pretty-code", { theme: codeThemes }],
     ],
   },
 });

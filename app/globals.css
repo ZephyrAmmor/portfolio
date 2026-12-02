@@ -1,211 +1,174 @@
 @import "katex/dist/katex.min.css";
 
-@font-face {
-  font-family: "Outfit";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("./fonts/Outfit-VariableFont_wght.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Comic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/ComicShannsMonoNerdFontMono-Regular.otf") format("opentype");
-}
-
 /* ==========================================================================
-   THEME TOKENS
-   Light = "cream paper" (taken from the AVL slides)
-   Dark  = "cozy night"  (same pastels, dimmed, with twinkling stars)
-   Every component only reads these variables, so nothing else needs a
-   dark-mode override.
+   THEME — soft monochrome
+   Light is a white canvas with ink-black type.
+   Dark is a near-black canvas with off-white type.
+   Both stay black, white, and gray.
    ========================================================================== */
 
 :root {
-  /* paper & ink */
-  --background: #fff9f0;
-  --foreground: #302f3a;
-  --muted: #6f6a7b;
-  --line: #eadfce;
-  --dash: #dccdb6;
+  --background: #f5f5f6;
+  --foreground: #111113;
+  --muted: #6e6e76;
+  --line: rgba(17, 17, 19, 0.1);
+  --dash: rgba(17, 17, 19, 0.16);
   --paper: #ffffff;
-  --field: #fffdf8;
-  --backdrop: rgba(255, 240, 225, 0.72);
+  --field: #f3f3f4;
+  --surface: #ffffff;
+  --surface-muted: #ececee;
+  --backdrop: rgba(245, 245, 246, 0.72);
+  --wash: rgba(17, 17, 19, 0.045);
 
-  /* accent (text + solid fills) */
-  --accent: #6f52b5;
+  --accent: #111113;
   --accent-foreground: #ffffff;
-  --accent-edge: #4b3689; /* the chunky "candy button" bottom edge */
-  --focus-ring: rgba(111, 82, 181, 0.22);
+  --accent-edge: #111113;
+  --focus-ring: rgba(17, 17, 19, 0.16);
 
-  /* pastel card surfaces */
-  --peach: #ffcdbb;
-  --mint: #bfe7d5;
-  --lavender: #cdbcf3;
-  --sky: #c6e2f6;
-  --pink: #f5cadd;
-  --butter: #f8e7a3;
-  --pastel-ink: #302f3a;
-  --pastel-ink-soft: #55505f;
+  --pastel-ink: #111113;
+  --pastel-ink-soft: #5c5c66;
+  --pill-bg: #ececee;
+  --pill-ink: #111113;
 
-  /* white pills that sit on pastel cards */
-  --pill-bg: #ffffff;
-  --pill-ink: #6f52b5;
+  --peach: #ececee;
+  --mint: #ececee;
+  --lavender: #ececee;
+  --sky: #ececee;
+  --pink: #ececee;
+  --butter: #ececee;
+  --tape-peach: transparent;
+  --tape-mint: transparent;
+  --tape-lavender: transparent;
+  --tape-sky: transparent;
+  --tape-pink: transparent;
+  --tape-butter: transparent;
 
-  /* flat offset shadow (scrapbook look) + soft ambient shadow */
-  --shadow-solid: #e8dac6;
-  --shadow-soft: rgba(120, 90, 60, 0.14);
+  --shadow-solid: transparent;
+  --shadow-soft: rgba(17, 17, 19, 0.08);
+  --shadow:
+    0 1px 2px rgba(17, 17, 19, 0.04), 0 18px 50px rgba(17, 17, 19, 0.06);
 
-  /* washi tape (same in both themes, slightly see-through) */
-  --tape-peach: #ffcdbb;
-  --tape-mint: #bfe7d5;
-  --tape-lavender: #cdbcf3;
-  --tape-sky: #c6e2f6;
-  --tape-pink: #f5cadd;
-  --tape-butter: #f8e7a3;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(17, 17, 19, 0.08);
+  --hover-surface: rgba(17, 17, 19, 0.045);
+  --highlight: rgba(17, 17, 19, 0.06);
+  --scroll: #c6c6cb;
 
-  /* decoration */
-  --dot-a: rgba(143, 120, 200, 0.2);
-  --dot-b: rgba(245, 160, 190, 0.38);
-  --blob-1: rgba(205, 188, 243, 0.55);
-  --blob-2: rgba(248, 231, 163, 0.6);
-  --blob-3: rgba(255, 205, 187, 0.55);
-  --star-a: #f6d860;
-  --star-b: #f5a3c7;
-  --highlight: rgba(248, 231, 163, 0.95);
-  --squiggle: #f5a3c7;
-  --blush: rgba(255, 120, 160, 0.5);
-  --eye: #302f3a;
-  --mascot-1: #cdbcf3;
-  --mascot-2: #f5cadd;
-  --mascot-glow: 0 30px 60px rgba(120, 90, 60, 0.14);
-  --hover-surface: rgba(255, 255, 255, 0.7);
-  --scroll: #c3b0ee;
+  --dot-a: transparent;
+  --dot-b: transparent;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --star-a: transparent;
+  --star-b: transparent;
+  --squiggle: currentcolor;
+  --blush: transparent;
+  --eye: transparent;
+  --mascot-1: transparent;
+  --mascot-2: transparent;
+  --mascot-glow: none;
 
-  /* type */
+  --radius-sm: 14px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
   --font-sans:
-    "Outfit", ui-rounded, "SF Pro Rounded", "Avenir Next", Avenir, sans-serif;
+    var(--font-fredoka), ui-rounded, "SF Pro Rounded", "Avenir Next", Avenir,
+    sans-serif;
   --font-mono:
-    "Comic Mono", "ComicShannsMono Nerd Font", "ComicShannsMono Nerd Font Mono",
-    "JetBrains Mono", monospace;
+    ui-monospace, "SFMono-Regular", "Cascadia Code", "Segoe UI Mono", Menlo,
+    Consolas, monospace;
   --font-math:
     "CMU Serif", "Latin Modern Roman", "STIX Two Text", Georgia, serif;
 
-  /* motion */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
   --ease-sine: cubic-bezier(0.45, 0, 0.55, 1);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
-  --background: #1e1a30;
-  --foreground: #fbf7ff;
-  --muted: #c4bbd8;
-  --line: #3d3660;
-  --dash: #54497a;
-  --paper: #2a2540;
-  --field: #221e36;
-  --backdrop: rgba(18, 14, 32, 0.72);
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.1);
+  --dash: rgba(255, 255, 255, 0.16);
+  --paper: #141416;
+  --field: #1c1c1f;
+  --surface: #141416;
+  --surface-muted: #222226;
+  --backdrop: rgba(0, 0, 0, 0.62);
+  --wash: rgba(255, 255, 255, 0.06);
 
-  --accent: #d4c4ff;
-  --accent-foreground: #1e1a30;
-  --accent-edge: #9a82e0;
-  --focus-ring: rgba(212, 196, 255, 0.3);
+  --accent: #f4f4f5;
+  --accent-foreground: #111113;
+  --accent-edge: #f4f4f5;
+  --focus-ring: rgba(255, 255, 255, 0.18);
 
-  /* same pastels as light mode (just a touch softer) with DARK ink on them,
-     so cards stay cute and easy to read */
-  --peach: #f7c3b0;
-  --mint: #b3e0cc;
-  --lavender: #c9b8f2;
-  --sky: #b9d9f1;
-  --pink: #f2c0d6;
-  --butter: #f3e2a0;
-  --pastel-ink: #2f2c3b;
-  --pastel-ink-soft: #4f4a5e;
+  --pastel-ink: #f4f4f5;
+  --pastel-ink-soft: #c4c4cc;
+  --pill-bg: #2a2a2e;
+  --pill-ink: #f4f4f5;
 
-  --pill-bg: #ffffff;
-  --pill-ink: #5b3fa3;
+  --peach: #222226;
+  --mint: #222226;
+  --lavender: #222226;
+  --sky: #222226;
+  --pink: #222226;
+  --butter: #222226;
 
-  --shadow-solid: #3b3263;
   --shadow-soft: rgba(0, 0, 0, 0.45);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.35);
 
-  --dot-a: rgba(255, 244, 200, 0.16);
-  --dot-b: rgba(212, 196, 255, 0.5);
-  --blob-1: rgba(140, 105, 240, 0.34);
-  --blob-2: rgba(255, 190, 130, 0.14);
-  --blob-3: rgba(255, 130, 170, 0.2);
-  --star-a: #ffe58a;
-  --star-b: #ff9ec8;
-  --highlight: rgba(255, 229, 138, 0.28);
-  --squiggle: #ff9ec8;
-  --blush: rgba(255, 120, 160, 0.5);
-  --eye: #2f2c3b;
-  --mascot-1: #cdbcf3;
-  --mascot-2: #f5cadd;
-  --mascot-glow: 0 0 90px rgba(205, 188, 243, 0.3);
+  --glass: rgba(18, 18, 20, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.1);
   --hover-surface: rgba(255, 255, 255, 0.06);
-  --scroll: #6d5ca8;
+  --highlight: rgba(255, 255, 255, 0.08);
+  --scroll: #3f3f46;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #1e1a30;
-    --foreground: #fbf7ff;
-    --muted: #c4bbd8;
-    --line: #3d3660;
-    --dash: #54497a;
-    --paper: #2a2540;
-    --field: #221e36;
-    --backdrop: rgba(18, 14, 32, 0.72);
+    --background: #09090b;
+    --foreground: #f4f4f5;
+    --muted: #a1a1aa;
+    --line: rgba(255, 255, 255, 0.1);
+    --dash: rgba(255, 255, 255, 0.16);
+    --paper: #141416;
+    --field: #1c1c1f;
+    --surface: #141416;
+    --surface-muted: #222226;
+    --backdrop: rgba(0, 0, 0, 0.62);
+    --wash: rgba(255, 255, 255, 0.06);
 
-    --accent: #d4c4ff;
-    --accent-foreground: #1e1a30;
-    --accent-edge: #9a82e0;
-    --focus-ring: rgba(212, 196, 255, 0.3);
+    --accent: #f4f4f5;
+    --accent-foreground: #111113;
+    --accent-edge: #f4f4f5;
+    --focus-ring: rgba(255, 255, 255, 0.18);
 
-    /* same pastels as light mode (just a touch softer) with DARK ink on them,
-       so cards stay cute and easy to read */
-    --peach: #f7c3b0;
-    --mint: #b3e0cc;
-    --lavender: #c9b8f2;
-    --sky: #b9d9f1;
-    --pink: #f2c0d6;
-    --butter: #f3e2a0;
-    --pastel-ink: #2f2c3b;
-    --pastel-ink-soft: #4f4a5e;
+    --pastel-ink: #f4f4f5;
+    --pastel-ink-soft: #c4c4cc;
+    --pill-bg: #2a2a2e;
+    --pill-ink: #f4f4f5;
 
-    --pill-bg: #ffffff;
-    --pill-ink: #5b3fa3;
+    --peach: #222226;
+    --mint: #222226;
+    --lavender: #222226;
+    --sky: #222226;
+    --pink: #222226;
+    --butter: #222226;
 
-    --shadow-solid: #3b3263;
     --shadow-soft: rgba(0, 0, 0, 0.45);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.35);
 
-    --dot-a: rgba(255, 244, 200, 0.16);
-    --dot-b: rgba(212, 196, 255, 0.5);
-    --blob-1: rgba(140, 105, 240, 0.34);
-    --blob-2: rgba(255, 190, 130, 0.14);
-    --blob-3: rgba(255, 130, 170, 0.2);
-    --star-a: #ffe58a;
-    --star-b: #ff9ec8;
-    --highlight: rgba(255, 229, 138, 0.28);
-    --squiggle: #ff9ec8;
-    --blush: rgba(255, 120, 160, 0.5);
-    --eye: #2f2c3b;
-    --mascot-1: #cdbcf3;
-    --mascot-2: #f5cadd;
-    --mascot-glow: 0 0 90px rgba(205, 188, 243, 0.3);
+    --glass: rgba(18, 18, 20, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.1);
     --hover-surface: rgba(255, 255, 255, 0.06);
-    --scroll: #6d5ca8;
+    --highlight: rgba(255, 255, 255, 0.08);
+    --scroll: #3f3f46;
   }
 }
-
-/* ==========================================================================
-   BASE
-   ========================================================================== */
 
 * {
   box-sizing: border-box;
@@ -247,129 +210,56 @@ a {
 }
 
 ::selection {
-  color: var(--pastel-ink);
-  background: var(--pink);
+  color: var(--background);
+  background: var(--foreground);
 }
 
 :focus-visible {
-  outline: 3px dashed var(--accent);
-  outline-offset: 4px;
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
 }
 
-/* pastel pill scrollbar */
 ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
   background: var(--scroll);
   background-clip: padding-box;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-  background-clip: padding-box;
-}
 
-/* ==========================================================================
-   LIVING BACKGROUND  (three fixed layers, all behind the content)
-   html::before  → polka dots that slowly drift   (stars in dark mode)
-   body::before  → bigger dots that twinkle
-   body::after   → soft pastel blobs that float around
-   Only transform / opacity are animated, so it stays smooth.
-   ========================================================================== */
-
-html::before,
-body::before,
-body::after {
+body::before {
   content: "";
   position: fixed;
   z-index: -1;
+  inset: 0;
   pointer-events: none;
-}
-
-html::before {
-  inset: -40px;
-  background-image: radial-gradient(
-    circle,
-    var(--dot-a) 1.6px,
-    transparent 2.2px
+  background: radial-gradient(
+    ellipse 80% 42% at 50% -12%,
+    var(--wash),
+    transparent 70%
   );
-  background-size: 40px 40px;
-  animation: dotsDrift 24s linear infinite;
 }
-
-body::before {
-  inset: 0;
-  background-image: radial-gradient(
-    circle,
-    var(--dot-b) 2.6px,
-    transparent 3.4px
-  );
-  background-size: 137px 137px;
-  background-position: 31px 53px;
-  animation: twinkle 3.6s ease-in-out infinite alternate;
-}
-
-body::after {
-  inset: 0;
-  background:
-    radial-gradient(circle at 10% 14%, var(--blob-1) 0, transparent 24rem),
-    radial-gradient(circle at 92% 28%, var(--blob-2) 0, transparent 22rem),
-    radial-gradient(circle at 68% 96%, var(--blob-3) 0, transparent 26rem);
-  animation: blobsFloat 18s ease-in-out infinite alternate;
-}
-
-@keyframes dotsDrift {
-  to {
-    transform: translate3d(40px, 40px, 0);
-  }
-}
-
-@keyframes twinkle {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes blobsFloat {
-  from {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(1.5%, 2%, 0) scale(1.08);
-  }
-}
-
-/* ==========================================================================
-   SCROLL REVEAL  (add .section-reveal-visible from an IntersectionObserver)
-   Bouncy "pop up" instead of a plain fade.
-   ========================================================================== */
 
 .section-reveal {
   opacity: 0;
-  transform: translate3d(0, 40px, 0) scale(0.97);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 600ms ease,
-    transform 900ms var(--spring);
+    opacity 700ms ease,
+    transform 700ms var(--ease-out);
 }
 
 .section-reveal-visible {
   opacity: 1;
   transform: none;
 }
-
-/* ==========================================================================
-   REDUCED MOTION — turns off every animation/transition site-wide,
-   including the CSS-module files.
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   html {

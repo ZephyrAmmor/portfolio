@@ -1,44 +1,6 @@
 /* ==========================================================================
    writing/[slug]/page.module.css  —  one blog post (MDX)
-   Same class names as before: page, header, kicker, description, metaLine,
-   content.  Everything MDX renders inside .content (p, h2, pre, code, math…)
-   is styled by the rules below.  Needs the tokens from app/globals.css.
-
-   Fonts:  body = Literata · headings = Outfit · dates/labels/code = Comic
-   Shanns Mono · math = KaTeX's own fonts (it measures glyphs with them, so
-   swapping the font would misalign symbols).
-   ========================================================================== */
-
-/* ==========================================================================
-   READING PAGES  (blog posts)
-
-   Fonts, each chosen for its job:
-     • body text ........ Literata  (Google Fonts, designed for long reading)
-     • headings ......... Outfit     (your existing font)
-     • dates/labels/code  Comic Shanns Mono (your existing font)
-     • math ............. KaTeX's own Computer Modern. It lays glyphs out
-                          with its own metrics, so swapping fonts misaligns
-                          symbols. We style the *frame* around it instead.
-
-   (structure notes removed for this route)
-   Old structure:
-     <main  class="page">
-       <article class="post">
-         <header class="postHeader">
-           <a class="backLink">← All writing</a>
-           <p class="kicker">tag</p>
-           <h1 class="title">…</h1>
-           <p class="intro">…</p>
-           <p class="postMeta"><time>…</time><span>6 min read</span></p>
-         </header>
-         <div class="article"> …markdown… </div>
-         <footer class="postFooter">…</footer>
-       </article>
-     </main>
-
-   .content = typography + the white "paper sheet" (opaque, so the dots and
-              blobs can never sit behind your text)
-   .copy    = the same typography, no sheet (about page / old markup)
+   Soft monochrome theme: ink on paper, hairline borders, diffused elevation.
    ========================================================================== */
 
 /* ---------- page frame ------------------------------------------------------ */
@@ -53,8 +15,7 @@
   margin: 0 auto;
 }
 
-/* reading-progress bar (pure CSS; browsers without scroll-driven animations
-   simply don't show it) */
+/* subtle monochrome reading-progress hairline */
 @supports (animation-timeline: scroll()) {
   .page::before {
     content: "";
@@ -63,18 +24,9 @@
     left: 0;
     z-index: 100;
     width: 100%;
-    height: 6px;
-    border-radius: 0 999px 999px 0;
-    background: linear-gradient(
-      90deg,
-      var(--peach),
-      var(--butter),
-      var(--mint),
-      var(--sky),
-      var(--lavender),
-      var(--pink)
-    );
-    box-shadow: 0 2px 10px var(--shadow-soft);
+    height: 3px;
+    background: var(--foreground);
+    opacity: 0.75;
     transform: scaleX(0);
     transform-origin: 0 50%;
     animation: readProgress linear both;
@@ -83,23 +35,24 @@
 }
 
 .header {
+  max-width: none;
   margin-bottom: clamp(32px, 5vw, 56px);
 }
 
 .header > * {
-  animation: popIn 800ms var(--spring) backwards;
+  animation: rise 700ms var(--ease-out) backwards;
 }
 .header > :nth-child(2) {
   animation-delay: 80ms;
 }
 .header > :nth-child(3) {
-  animation-delay: 160ms;
+  animation-delay: 140ms;
 }
 .header > :nth-child(4) {
-  animation-delay: 240ms;
+  animation-delay: 200ms;
 }
 .header > :nth-child(5) {
-  animation-delay: 320ms;
+  animation-delay: 260ms;
 }
 
 .backLink {
@@ -107,25 +60,25 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 30px;
-  border-radius: 999px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   padding: 8px 18px 8px 14px;
   color: var(--foreground);
   background: var(--paper);
-  box-shadow:
-    0 4px 0 var(--shadow-solid),
-    inset 0 0 0 2px var(--line);
+  box-shadow: 0 1px 2px var(--shadow-soft);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   transition:
-    transform 320ms var(--spring),
-    box-shadow 320ms var(--spring);
+    transform 200ms var(--ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease;
 }
 
 .backLink:hover {
-  transform: translateX(-4px) rotate(-1.5deg);
-  box-shadow:
-    0 7px 0 var(--shadow-solid),
-    inset 0 0 0 2px var(--line);
+  transform: translateX(-3px);
+  background: var(--hover-surface);
+  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
 .header .kicker {
@@ -136,143 +89,118 @@
 .header h1 {
   max-width: 18em;
   margin: 22px 0 22px;
-  font-size: clamp(38px, 6.4vw, 74px);
+  font-size: clamp(38px, 6.4vw, 72px);
+  font-weight: 560;
   line-height: 1.02;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
 .description {
   max-width: 36em;
+  margin-bottom: 0;
   color: var(--muted);
   font-family: var(--reading-font, Georgia, serif);
-  font-size: clamp(19px, 2.2vw, 23px);
+  font-size: clamp(19px, 2.2vw, 22px);
   line-height: 1.6;
 }
 
-/* date / read-time pills */
+/* ---------- header pieces (kicker, date, meta) ----------------------------- */
+
+.kicker,
+.header time {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.kicker + time,
+time + .kicker {
+  margin-left: 10px;
+}
+
 .metaLine {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  margin-top: 26px;
+  margin: 26px 22px 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
 }
 
 .metaLine > * {
-  border-radius: 999px;
-  padding: 7px 14px;
-  color: var(--pastel-ink);
-  background: var(--butter);
-  box-shadow: 0 3px 0 var(--shadow-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  color: var(--foreground);
+  background: var(--surface-muted);
   font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
-.metaLine > :nth-child(5n + 2) {
-  background: var(--mint);
-}
-.metaLine > :nth-child(5n + 3) {
-  background: var(--sky);
-}
-.metaLine > :nth-child(5n + 4) {
-  background: var(--peach);
-}
-.metaLine > :nth-child(5n + 5) {
-  background: var(--pink);
+
+.metaLine time {
+  color: var(--foreground);
+  line-height: 1.2;
 }
 
 /* ---------- the paper sheet ------------------------------------------------- */
 
 .content {
-    position: relative;
+  position: relative;
   padding: clamp(28px, 6vw, 72px) clamp(22px, 6.5vw, 84px);
+  border: 1px solid var(--line);
   border-radius: 36px;
   background: var(--read-paper);
-  box-shadow:
-    10px 14px 0 var(--shadow-solid),
-    0 40px 80px var(--shadow-soft);
-}
+  box-shadow: var(--shadow);
 
-.content::before {
-  content: "";
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  z-index: 2;
-  width: 110px;
-  height: 30px;
-  background: var(--tape-butter);
-  opacity: 0.92;
-  transform: translateX(-50%) rotate(-2deg);
-  pointer-events: none;
-  clip-path: polygon(
-    0 0, 100% 0, 97% 12%, 100% 25%, 97% 37%, 100% 50%, 97% 62%, 100% 75%,
-    97% 87%, 100% 100%, 0 100%, 3% 87%, 0 75%, 3% 62%, 0 50%, 3% 37%, 0 25%, 3% 12%
-  );
-}
-
-/* pastel drop cap on the first paragraph */
-.content > p:first-child::first-letter,
-.content > div:first-child > p:first-child::first-letter {
-  float: left;
-  margin: 0.07em 0.14em 0 0;
-  padding: 0.04em 0.12em 0.02em;
-  border-radius: 0.22em;
-  color: var(--pastel-ink);
-  background: var(--lavender);
-  font-family: var(--font-sans);
-  font-size: 3.4em;
-  font-weight: 600;
-  line-height: 0.85;
-}
-
-/* ==========================================================================
-   .content — typography for everything inside a post
-   ========================================================================== */
-
-.content {
   /* fonts */
   --reading-font:
     var(--font-reading, "Literata"), "Literata", "Iowan Old Style",
     "Palatino Linotype", Georgia, serif;
   --code-font: var(--font-mono);
 
-  /* light-theme tokens */
-  --read-paper: #fffdf8;
-  --read-ink: #2b2935;
-  --read-head: #25222f;
-  --read-soft: #5d5869;
-  --read-line: #eadfce;
-  --read-link: #5b3fa3;
-  --link-line: #f5a3c7;
-  --hl: rgba(248, 231, 163, 0.95);
-  --zebra: rgba(205, 188, 243, 0.16);
+  /* light-theme monochrome reading tokens */
+  --read-paper: #ffffff;
+  --read-ink: #18181b;
+  --read-head: #111113;
+  --read-soft: #6e6e76;
+  --read-line: rgba(17, 17, 19, 0.1);
+  --read-link: #111113;
+  --link-line: rgba(17, 17, 19, 0.32);
+  --hl: rgba(17, 17, 19, 0.075);
+  --zebra: rgba(17, 17, 19, 0.025);
 
-  --code-bg: #f7f2ff;
-  --code-bar: #ebe2ff;
-  --code-fg: #2b2935;
-  --code-inline-bg: #eee6ff;
-  --code-inline-ink: #4a2f93;
-  --code-edge: #d9ccf5;
+  --code-bg: #f6f6f7;
+  --code-bar: rgba(17, 17, 19, 0.045);
+  --code-fg: #18181b;
+  --code-inline-bg: #ececee;
+  --code-inline-ink: #111113;
+  --code-edge: rgba(17, 17, 19, 0.14);
 
-  --syn-keyword: #7a3fd1;
-  --syn-string: #1b7a52;
-  --syn-number: #b9420b;
-  --syn-comment: #6a6580;
-  --syn-fn: #1b5fc4;
-  --syn-type: #b0206a;
-  --syn-builtin: #0c6f87;
-  --syn-attr: #8a5a00;
+  --quote-bg: #f7f7f8;
+  --quote-ink: #27272a;
+  --quote-mark: #a1a1aa;
 
-  --quote-bg: #fcefb9;
-  --quote-ink: #2b2935;
-  --quote-mark: #d99e00;
-
-  --board-bg: #26362f;
-  --board-ink: #f4f0e4;
-  --board-frame: #e6cb9a;
-  --math-ink: #26232f;
+  --board-bg: #f7f7f8;
+  --board-ink: #111113;
+  --board-border: rgba(17, 17, 19, 0.1);
+  --math-ink: #111113;
 
   /* base text */
   color: var(--read-ink);
@@ -286,79 +214,77 @@
   -webkit-hyphens: auto;
 }
 
+/* architectural drop cap on the first paragraph */
+.content > p:first-child::first-letter,
+.content > div:first-child > p:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.16em 0 0;
+  padding: 0.06em 0.16em 0.04em;
+  border: 1px solid var(--read-line);
+  border-radius: 0.24em;
+  color: var(--read-head);
+  background: var(--code-bg);
+  font-family: var(--font-sans);
+  font-size: 3.3em;
+  font-weight: 560;
+  line-height: 0.85;
+}
+
 [data-theme="dark"] .content {
-  --read-paper: #2a2540;
-  --read-ink: #eee8f8;
-  --read-head: #fbf7ff;
-  --read-soft: #c1b8d6;
-  --read-line: #4a4266;
-  --read-link: #cfbcff;
-  --link-line: #ff9ec8;
-  --hl: rgba(255, 229, 138, 0.28);
-  --zebra: rgba(255, 255, 255, 0.045);
+  --read-paper: #141416;
+  --read-ink: #e4e4e7;
+  --read-head: #f4f4f5;
+  --read-soft: #a1a1aa;
+  --read-line: rgba(255, 255, 255, 0.1);
+  --read-link: #f4f4f5;
+  --link-line: rgba(255, 255, 255, 0.34);
+  --hl: rgba(255, 255, 255, 0.09);
+  --zebra: rgba(255, 255, 255, 0.03);
 
-  --code-bg: #1a1628;
-  --code-bar: #241f38;
-  --code-fg: #eee8f8;
-  --code-inline-bg: #3d3566;
-  --code-inline-ink: #eadfff;
-  --code-edge: #1a1628;
+  --code-bg: #0e0e10;
+  --code-bar: rgba(255, 255, 255, 0.045);
+  --code-fg: #e4e4e7;
+  --code-inline-bg: #222226;
+  --code-inline-ink: #f4f4f5;
+  --code-edge: rgba(255, 255, 255, 0.16);
 
-  --syn-keyword: #c9a8ff;
-  --syn-string: #a6e3c1;
-  --syn-number: #ffb48a;
-  --syn-comment: #9a92b4;
-  --syn-fn: #8ec5ff;
-  --syn-type: #ffa6cf;
-  --syn-builtin: #7dd9e8;
-  --syn-attr: #ffe08a;
+  --quote-bg: #1a1a1d;
+  --quote-ink: #e4e4e7;
+  --quote-mark: #71717a;
 
-  --quote-bg: #3b3355;
-  --quote-ink: #eee8f8;
-  --quote-mark: #ffe58a;
-
-  --board-bg: #1e2b27;
-  --board-ink: #f1ede0;
-  --board-frame: #a98a5a;
-  --math-ink: #f1ecfa;
+  --board-bg: #18181b;
+  --board-ink: #f4f4f5;
+  --board-border: rgba(255, 255, 255, 0.1);
+  --math-ink: #f4f4f5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .content {
-    --read-paper: #2a2540;
-    --read-ink: #eee8f8;
-    --read-head: #fbf7ff;
-    --read-soft: #c1b8d6;
-    --read-line: #4a4266;
-    --read-link: #cfbcff;
-    --link-line: #ff9ec8;
-    --hl: rgba(255, 229, 138, 0.28);
-    --zebra: rgba(255, 255, 255, 0.045);
+    --read-paper: #141416;
+    --read-ink: #e4e4e7;
+    --read-head: #f4f4f5;
+    --read-soft: #a1a1aa;
+    --read-line: rgba(255, 255, 255, 0.1);
+    --read-link: #f4f4f5;
+    --link-line: rgba(255, 255, 255, 0.34);
+    --hl: rgba(255, 255, 255, 0.09);
+    --zebra: rgba(255, 255, 255, 0.03);
 
-    --code-bg: #1a1628;
-    --code-bar: #241f38;
-    --code-fg: #eee8f8;
-    --code-inline-bg: #3d3566;
-    --code-inline-ink: #eadfff;
-    --code-edge: #1a1628;
+    --code-bg: #0e0e10;
+    --code-bar: rgba(255, 255, 255, 0.045);
+    --code-fg: #e4e4e7;
+    --code-inline-bg: #222226;
+    --code-inline-ink: #f4f4f5;
+    --code-edge: rgba(255, 255, 255, 0.16);
 
-    --syn-keyword: #c9a8ff;
-    --syn-string: #a6e3c1;
-    --syn-number: #ffb48a;
-    --syn-comment: #9a92b4;
-    --syn-fn: #8ec5ff;
-    --syn-type: #ffa6cf;
-    --syn-builtin: #7dd9e8;
-    --syn-attr: #ffe08a;
+    --quote-bg: #1a1a1d;
+    --quote-ink: #e4e4e7;
+    --quote-mark: #71717a;
 
-    --quote-bg: #3b3355;
-    --quote-ink: #eee8f8;
-    --quote-mark: #ffe58a;
-
-    --board-bg: #1e2b27;
-    --board-ink: #f1ede0;
-    --board-frame: #a98a5a;
-    --math-ink: #f1ecfa;
+    --board-bg: #18181b;
+    --board-ink: #f4f4f5;
+    --board-border: rgba(255, 255, 255, 0.1);
+    --math-ink: #f4f4f5;
   }
 }
 
@@ -379,9 +305,9 @@
 }
 
 .content mark {
-  padding: 0.05em 0.28em;
+  padding: 0.06em 0.3em;
   border-radius: 0.3em;
-  color: inherit;
+  color: var(--read-head);
   background: var(--hl);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -407,15 +333,17 @@
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: var(--link-line);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
   border-radius: 0.25em;
   transition:
-    background 200ms ease,
-    box-shadow 200ms ease;
+    text-decoration-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .content a:hover {
+  text-decoration-color: var(--read-head);
   background: var(--hl);
   box-shadow: 0 0 0 0.16em var(--hl);
 }
@@ -442,74 +370,41 @@
 }
 
 .content h2 {
-  --sq: #f5a3c7;
-  width: fit-content;
-  max-width: 100%;
-  margin: 2.4em 0 0.8em;
-  padding-bottom: 0.6em;
+  margin: 2.5em 0 0.85em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--read-line);
   font-size: 1.85em;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 560;
+  letter-spacing: -0.04em;
   line-height: 1.12;
 }
 
-/* a small static squiggle under each h2 (a different pastel every time) */
-.content h2::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 11px;
-  background: var(--sq);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='10' viewBox='0 0 32 10'%3E%3Cpath d='M0 5 Q8 1 16 5 T32 5' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / auto 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='10' viewBox='0 0 32 10'%3E%3Cpath d='M0 5 Q8 1 16 5 T32 5' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50% / auto 100%;
-}
-
-.content h2:nth-of-type(4n + 2) {
-  --sq: #7fcfaa;
-}
-.content h2:nth-of-type(4n + 3) {
-  --sq: #b7a2ee;
-}
-.content h2:nth-of-type(4n + 4) {
-  --sq: #f3cf4f;
-}
-
 .content h3 {
-  --sq: #b7a2ee;
   margin: 2.1em 0 0.6em;
-  padding-left: 1.05em;
-  font-size: 1.4em;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  padding-left: 1em;
+  font-size: 1.38em;
+  font-weight: 560;
+  letter-spacing: -0.03em;
   line-height: 1.2;
 }
 
 .content h3::before {
   content: "";
   position: absolute;
-  top: 0.42em;
+  top: 0.45em;
   left: 0;
-  width: 0.55em;
-  height: 0.55em;
+  width: 0.42em;
+  height: 0.42em;
   border-radius: 50%;
-  background: var(--sq);
-  transition: transform 400ms var(--spring);
+  background: var(--read-soft);
+  transition:
+    transform 240ms var(--ease-out),
+    background-color 200ms ease;
 }
 
 .content h3:hover::before {
-  transform: translateY(-3px) scale(1.25);
-}
-
-.content h3:nth-of-type(4n + 2) {
-  --sq: #f5a3c7;
-}
-.content h3:nth-of-type(4n + 3) {
-  --sq: #7fcfaa;
-}
-.content h3:nth-of-type(4n + 4) {
-  --sq: #ffab91;
+  transform: scale(1.25);
+  background: var(--read-head);
 }
 
 .content h4 {
@@ -517,8 +412,8 @@
   color: var(--read-soft);
   font-family: var(--font-mono);
   font-size: 0.78em;
-  font-weight: 400;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -549,31 +444,19 @@
   margin: 0.5em 0 0.2em;
 }
 
-/* coloured dots for bullets */
+/* monochrome bullets */
 .content ul > li::before {
   content: "";
   position: absolute;
-  top: 0.72em;
-  left: 0.35em;
-  width: 0.55em;
-  height: 0.55em;
+  top: 0.76em;
+  left: 0.4em;
+  width: 0.38em;
+  height: 0.38em;
   border-radius: 50%;
-  background: #b7a2ee;
-}
-.content ul > li:nth-child(5n + 1)::before {
-  background: #f5a3c7;
-}
-.content ul > li:nth-child(5n + 2)::before {
-  background: #7fcfaa;
-}
-.content ul > li:nth-child(5n + 4)::before {
-  background: #f3cf4f;
-}
-.content ul > li:nth-child(5n + 5)::before {
-  background: #ffab91;
+  background: var(--read-soft);
 }
 
-/* pastel number badges for ordered lists */
+/* monochrome number badges for ordered lists */
 .content ol {
   counter-reset: item;
 }
@@ -591,25 +474,14 @@
   width: 1.7em;
   height: 1.7em;
   place-items: center;
+  border: 1px solid var(--read-line);
   border-radius: 50%;
-  color: #2f2c3b;
-  background: var(--lavender);
-  font-family: var(--font-sans);
-  font-size: 0.72em;
+  color: var(--read-head);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.7em;
   font-weight: 600;
   line-height: 1;
-}
-.content ol > li:nth-child(5n + 1)::before {
-  background: var(--peach);
-}
-.content ol > li:nth-child(5n + 2)::before {
-  background: var(--mint);
-}
-.content ol > li:nth-child(5n + 4)::before {
-  background: var(--sky);
-}
-.content ol > li:nth-child(5n + 5)::before {
-  background: var(--pink);
 }
 
 /* task lists (remark-gfm) */
@@ -623,7 +495,7 @@
   width: 1.05em;
   height: 1.05em;
   margin-right: 0.6em;
-  accent-color: var(--read-link);
+  accent-color: var(--read-head);
   vertical-align: -0.1em;
 }
 
@@ -632,24 +504,24 @@
 .content blockquote {
   position: relative;
   margin: 2em 0;
-  padding: 1.2em 1.5em 1.2em 3.4em;
+  padding: 1.25em 1.5em 1.25em 3.2em;
+  border: 1px solid var(--read-line);
   border-radius: 22px;
   color: var(--quote-ink);
   background: var(--quote-bg);
-  box-shadow: 5px 6px 0 var(--shadow-solid);
   font-style: italic;
 }
 
 .content blockquote::before {
   content: "“";
   position: absolute;
-  top: 0.08em;
-  left: 0.28em;
+  top: 0.12em;
+  left: 0.32em;
   color: var(--quote-mark);
   font-family: var(--font-sans);
-  font-size: 3.6em;
+  font-size: 3.2em;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 560;
   line-height: 1;
 }
 
@@ -657,34 +529,35 @@
   margin-bottom: 0;
 }
 
-/* GitHub-style callouts:  > [!NOTE]   (remark-github-blockquote-alert) */
+/* GitHub-style callouts: > [!NOTE] (remark-github-blockquote-alert) */
 .content :global(.markdown-alert) {
-  --call-bg: var(--sky);
   margin: 2em 0;
-  padding: 1.1em 1.4em;
-  border-radius: 22px;
-  color: var(--pastel-ink);
-  background: var(--call-bg);
-  box-shadow: 5px 6px 0 var(--shadow-solid);
+  padding: 1.15em 1.4em;
+  border: 1px solid var(--read-line);
+  border-left: 3px solid var(--read-head);
+  border-radius: 18px;
+  color: var(--read-ink);
+  background: var(--quote-bg);
   font-style: normal;
 }
 .content :global(.markdown-alert)::before {
   display: none;
 }
 .content :global(.markdown-alert-tip) {
-  --call-bg: var(--mint);
+  border-left-color: var(--read-head);
 }
 .content :global(.markdown-alert-important) {
-  --call-bg: var(--lavender);
+  border-left-color: var(--read-head);
 }
 .content :global(.markdown-alert-warning) {
-  --call-bg: var(--butter);
+  border-left-style: dashed;
+  border-left-color: var(--read-soft);
 }
 .content :global(.markdown-alert-caution) {
-  --call-bg: var(--pink);
+  border-left-color: var(--read-head);
 }
 .content :global(.markdown-alert) a {
-  color: #4b3689;
+  color: var(--read-head);
 }
 .content :global(.markdown-alert) strong {
   color: inherit;
@@ -694,10 +567,11 @@
   align-items: center;
   gap: 0.6em;
   margin: 0 0 0.5em;
-  color: var(--pastel-ink-soft);
+  color: var(--read-head);
   font-family: var(--font-mono);
   font-size: 0.74em;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .content :global(.markdown-alert) > :last-child {
@@ -709,16 +583,17 @@
 
 .content details {
   margin: 1.6em 0;
-  border: 2px dashed var(--read-line);
+  border: 1px solid var(--read-line);
   border-radius: 18px;
-  padding: 0.9em 1.2em;
+  padding: 0.95em 1.25em;
+  background: var(--quote-bg);
 }
 
 .content summary {
   cursor: pointer;
   color: var(--read-head);
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 560;
   list-style: none;
 }
 
@@ -730,12 +605,15 @@
   content: "▸";
   display: inline-block;
   margin-right: 0.6em;
-  color: var(--read-link);
-  transition: transform 300ms var(--spring);
+  color: var(--read-soft);
+  transition:
+    transform 240ms var(--ease-out),
+    color 180ms ease;
 }
 
 .content details[open] > summary::before {
   transform: rotate(90deg);
+  color: var(--read-head);
 }
 
 .content details[open] > summary {
@@ -745,8 +623,9 @@
 /* ---------- code ---------------------------------------------------------------------- */
 
 .content :not(pre) > code {
-  padding: 0.16em 0.5em;
-  border-radius: 0.55em;
+  padding: 0.16em 0.48em;
+  border: 1px solid var(--read-line);
+  border-radius: 0.45em;
   color: var(--code-inline-ink);
   background: var(--code-inline-bg);
   font-family: var(--code-font);
@@ -757,44 +636,56 @@
 }
 
 .content kbd {
-  padding: 0.12em 0.55em 0.2em;
-  border-radius: 0.5em;
+  padding: 0.12em 0.52em 0.18em;
+  border: 1px solid var(--code-edge);
+  border-radius: 0.45em;
   color: var(--read-ink);
   background: var(--code-inline-bg);
-  box-shadow:
-    0 0.18em 0 var(--code-edge),
-    inset 0 0 0 0.08em var(--code-edge);
+  box-shadow: 0 2px 0 var(--code-edge);
   font-family: var(--code-font);
   font-size: 0.8em;
 }
 
-/* code block = a little window with three pastel dots */
+/* code block = minimalist window frame with monochrome dots */
 .content pre {
   position: relative;
   max-width: 100%;
   margin: 0;
-  padding: 54px 0 22px;
+  padding: 52px 0 22px;
   overflow: visible;
+  border: 1px solid var(--read-line);
   border-radius: 22px;
   color: var(--code-fg);
   background-color: var(--code-bg);
   background-image:
-    radial-gradient(circle 5px at 24px 19px, #ff9f8a 0 4.5px, transparent 5px),
-    radial-gradient(circle 5px at 44px 19px, #f6d860 0 4.5px, transparent 5px),
-    radial-gradient(circle 5px at 64px 19px, #8fd1b3 0 4.5px, transparent 5px),
-    linear-gradient(rgba(120, 100, 170, 0.16), rgba(120, 100, 170, 0.16));
+    radial-gradient(
+      circle 4.5px at 24px 19px,
+      rgba(128, 128, 138, 0.45) 0 4px,
+      transparent 4.5px
+    ),
+    radial-gradient(
+      circle 4.5px at 42px 19px,
+      rgba(128, 128, 138, 0.3) 0 4px,
+      transparent 4.5px
+    ),
+    radial-gradient(
+      circle 4.5px at 60px 19px,
+      rgba(128, 128, 138, 0.18) 0 4px,
+      transparent 4.5px
+    ),
+    linear-gradient(var(--code-bar), var(--code-bar));
   background-repeat: no-repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 38px;
-  box-shadow: 6px 8px 0 var(--shadow-solid);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 38px;
   font-family: var(--code-font);
   font-size: 0.82em;
   line-height: 1.75;
   tab-size: 2;
 }
 
-/* spacing + shadow: a plain <pre> carries them itself; if your MDX <pre>
-   component wraps it (copy button etc.) the wrapper carries them instead, so
-   the offset shadow is never clipped or doubled */
 .content > pre {
   margin: 2em 0;
 }
@@ -803,12 +694,10 @@
   position: relative;
   margin: 2em 0;
   border-radius: 22px;
-  box-shadow: 6px 8px 0 var(--shadow-solid);
 }
 
 .content > :is(div, figure, section):has(pre) pre {
   margin: 0;
-  box-shadow: none;
 }
 
 .content pre:focus-visible {
@@ -828,103 +717,20 @@
   white-space: pre;
 }
 
-/* syntax colours: highlight.js, Prism and Shiki all work */
-.content pre :global(.hljs-comment),
-.content pre :global(.hljs-quote),
-.content pre :global(.hljs-meta),
-.content pre :global(.token.comment),
-.content pre :global(.token.prolog),
-.content pre :global(.token.doctype) {
-  color: var(--syn-comment);
-  font-style: italic;
-}
-
-.content pre :global(.hljs-keyword),
-.content pre :global(.hljs-selector-tag),
-.content pre :global(.hljs-tag),
-.content pre :global(.hljs-name),
-.content pre :global(.hljs-doctag),
-.content pre :global(.token.keyword),
-.content pre :global(.token.atrule),
-.content pre :global(.token.attr-value) {
-  color: var(--syn-keyword);
-}
-
-.content pre :global(.hljs-string),
-.content pre :global(.hljs-regexp),
-.content pre :global(.hljs-addition),
-.content pre :global(.hljs-selector-attr),
-.content pre :global(.token.string),
-.content pre :global(.token.char),
-.content pre :global(.token.inserted) {
-  color: var(--syn-string);
-}
-
-.content pre :global(.hljs-number),
-.content pre :global(.hljs-literal),
-.content pre :global(.token.number),
-.content pre :global(.token.boolean) {
-  color: var(--syn-number);
-}
-
-.content pre :global(.hljs-title),
-.content pre :global(.hljs-section),
-.content pre :global(.token.function) {
-  color: var(--syn-fn);
-}
-
-.content pre :global(.hljs-type),
-.content pre :global(.hljs-title.class_),
-.content pre :global(.hljs-selector-class),
-.content pre :global(.hljs-selector-id),
-.content pre :global(.token.class-name),
-.content pre :global(.token.constant),
-.content pre :global(.token.symbol) {
-  color: var(--syn-type);
-}
-
-.content pre :global(.hljs-built_in),
-.content pre :global(.hljs-symbol),
-.content pre :global(.token.builtin) {
-  color: var(--syn-builtin);
-}
-
-.content pre :global(.hljs-attr),
-.content pre :global(.hljs-attribute),
-.content pre :global(.hljs-variable),
-.content pre :global(.hljs-template-variable),
-.content pre :global(.hljs-property),
-.content pre :global(.token.property),
-.content pre :global(.token.attr-name),
-.content pre :global(.token.variable),
-.content pre :global(.token.regex) {
-  color: var(--syn-attr);
-}
-
-.content pre :global(.hljs-deletion) {
-  color: var(--syn-type);
-}
-
-.content pre :global(.hljs-emphasis),
-.content pre :global(.token.italic) {
-  font-style: italic;
-}
-
-/* Shiki with CSS variables (dual theme): light by default, dark when the
-   site is dark. Single-theme Shiki output keeps its own inline colours. */
+/* Shiki emits both palettes so the code follows the active site theme. */
 .content pre[style*="--shiki-light-bg"] {
   color: var(--shiki-light);
   background-color: var(--shiki-light-bg);
 }
 .content pre span[style*="--shiki-light"] {
-  color: var(--shiki-light) !important;
+  color: var(--shiki-light);
 }
 [data-theme="dark"] .content pre[style*="--shiki-dark-bg"] {
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg);
 }
 [data-theme="dark"] .content pre span[style*="--shiki-dark"] {
-  color: var(--shiki-dark) !important;
+  color: var(--shiki-dark);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .content pre[style*="--shiki-dark-bg"] {
@@ -932,7 +738,7 @@
     background-color: var(--shiki-dark-bg);
   }
   :root:not([data-theme="light"]) .content pre span[style*="--shiki-dark"] {
-    color: var(--shiki-dark) !important;
+    color: var(--shiki-dark);
   }
 }
 
@@ -943,36 +749,28 @@
   font-size: 1.07em;
 }
 
-/* display equations sit on graph paper */
+/* display equations sit in a clean monochrome specimen container */
 .content :global(.katex-display) {
   margin: 1.8em 0;
-  padding: 26px 30px;
+  padding: 24px 28px;
   overflow-x: auto;
   overflow-y: hidden;
-  border: 7px solid var(--board-frame);
-  border-bottom-width: 12px; /* the chalk tray */
-  border-radius: 24px;
+  border: 1px solid var(--board-border);
+  border-radius: 22px;
   color: var(--board-ink);
   background-color: var(--board-bg);
-  background-image:
-    radial-gradient(ellipse 60% 70% at 18% 25%, rgba(255, 255, 255, 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 85% 85%, rgba(255, 255, 255, 0.06), transparent 70%);
-  box-shadow:
-    inset 0 0 38px rgba(0, 0, 0, 0.35),
-    5px 6px 0 var(--shadow-solid);
-  scrollbar-color: var(--board-frame) transparent;
+  scrollbar-color: var(--scroll) transparent;
   scrollbar-width: thin;
 }
 
-/* chalk-white maths with a faint dusty glow */
 .content :global(.katex-display) :global(.katex) {
   color: var(--board-ink);
-  font-size: 1.28em;
-  text-shadow: 0 0 5px rgba(255, 255, 255, 0.18);
+  font-size: 1.24em;
 }
 
 .content :global(.katex-error) {
-  color: #d6336c;
+  color: var(--read-head);
+  text-decoration: underline wavy;
 }
 
 /* ---------- rules, images, tables, footnotes ------------------------------------------------ */
@@ -985,17 +783,14 @@
 }
 
 .content hr::before {
-  content: "✦ ✦ ✦";
+  content: "• • •";
   display: block;
-  background: linear-gradient(90deg, #f5a3c7, #b7a2ee, #7fcfaa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-size: 1.1em;
-  letter-spacing: 0.6em;
+  color: var(--read-soft);
+  font-size: 1em;
+  letter-spacing: 0.75em;
   line-height: 1.6;
   text-align: center;
-  text-indent: 0.6em;
+  text-indent: 0.75em;
 }
 
 .content img {
@@ -1003,8 +798,9 @@
   max-width: 100%;
   height: auto;
   margin: 2em auto;
-  border-radius: 18px;
-  box-shadow: 6px 8px 0 var(--shadow-solid);
+  border: 1px solid var(--read-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
 }
 
 .content figure {
@@ -1016,7 +812,7 @@
 }
 
 .content figcaption {
-  margin-top: 16px;
+  margin-top: 14px;
   color: var(--read-soft);
   font-family: var(--font-mono);
   font-size: 0.74em;
@@ -1027,7 +823,7 @@
 .content table {
   width: 100%;
   margin: 2em 0;
-  border: 2px solid var(--read-line);
+  border: 1px solid var(--read-line);
   border-radius: 18px;
   border-collapse: separate;
   border-spacing: 0;
@@ -1038,22 +834,22 @@
 }
 
 .content th:first-child {
-  border-top-left-radius: 14px;
+  border-top-left-radius: 17px;
 }
 .content th:last-child {
-  border-top-right-radius: 14px;
+  border-top-right-radius: 17px;
 }
 .content tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 14px;
+  border-bottom-left-radius: 17px;
 }
 .content tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: 17px;
 }
 
 .content th {
   padding: 0.8em 1.1em;
-  color: var(--pastel-ink);
-  background: var(--lavender);
+  color: var(--read-head);
+  background: var(--code-bg);
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
@@ -1084,68 +880,10 @@
 .content :global(.footnotes),
 .content section[data-footnotes] {
   margin-top: 3em;
-  border-top: 3px dotted var(--read-line);
+  border-top: 1px dashed var(--read-line);
   padding-top: 1.2em;
   color: var(--read-soft);
   font-size: 0.86em;
-}
-
-/* ---------- header pieces (kicker, date, description, meta) -------------------------- */
-
-.kicker,
-.header time {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  border-radius: 999px;
-  padding: 7px 14px;
-  color: var(--pastel-ink);
-  background: var(--mint);
-  box-shadow: 0 3px 0 var(--shadow-solid);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-
-.header time {
-  background: var(--butter);
-}
-
-.kicker + time,
-time + .kicker {
-  margin-left: 10px;
-}
-
-.header {
-  max-width: none;
-  margin-bottom: clamp(32px, 5vw, 56px);
-}
-
-/* "Created at [date]" / "Updated at [date]": label and pill share one centred
-   row, and the two lines sit side by side */
-.metaLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 26px 22px 0 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
-}
-
-.metaLine time {
-  line-height: 1.2;
-}
-
-.metaLine + .metaLine time {
-  background: var(--sky);
-}
-
-.description {
-  margin-bottom: 0;
 }
 
 /* reading pages on small screens */
@@ -1157,7 +895,7 @@ time + .kicker {
   .content > p:first-child::first-letter,
   .content > div:first-child > p:first-child::first-letter {
     font-size: 2.6em;
-    margin-right: 0.1em;
+    margin-right: 0.12em;
   }
 
   .content h2 {
@@ -1174,14 +912,12 @@ time + .kicker {
   }
 
   .content blockquote {
-    padding: 1.1em 1.2em 1.1em 2.8em;
+    padding: 1.1em 1.2em 1.1em 2.7em;
   }
 
   .content :global(.katex-display) {
     padding: 16px 14px;
   }
-
-
 
   .content table {
     display: block;
@@ -1193,10 +929,10 @@ time + .kicker {
    KEYFRAMES
    ========================================================================== */
 
-@keyframes popIn {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.92);
+    transform: translateY(12px);
   }
 }
 
