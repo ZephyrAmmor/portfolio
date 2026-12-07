@@ -45,7 +45,6 @@
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
 }
 
 .heroCopy {
@@ -595,7 +594,6 @@
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
 }
 
 .aboutCopy {

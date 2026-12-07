@@ -5,7 +5,6 @@ import { LearningTimeline } from "@/components/home/learning-timeline";
 import { ProjectShowcase } from "@/components/home/project-showcase";
 import { SiteShell } from "@/components/layout/site-shell";
 import { getLatestWritingPosts } from "@/lib/mdx";
-import { siteConfig } from "@/lib/metadata";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -35,9 +34,26 @@ export default function Home() {
               </a>
               <a
                 className={styles.secondaryButton}
-                href={`mailto:${siteConfig.email}`}
+                href="https://wa.me/923220876497"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Let&apos;s talk
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.7"
+                >
+                  <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.1a8.5 8.5 0 1 1 15.8-4.4Z" />
+                  <path d="M8.7 8.4c.2-.4.5-.5.8-.3l1.2.7c.3.2.4.5.2.8l-.5.7c-.2.2-.2.5 0 .8.6.9 1.3 1.6 2.2 2.2.3.2.6.2.8 0l.7-.5c.3-.2.6-.1.8.2l.7 1.2c.2.3.1.6-.3.8-.5.3-1 .4-1.5.3-1.2-.2-2.5-1.1-3.5-2.1s-1.9-2.3-2.1-3.5c-.1-.5 0-1 .3-1.5Z" />
+                </svg>
+                Chat on WhatsApp <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
