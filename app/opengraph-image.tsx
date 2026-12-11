@@ -1,9 +1,18 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/lib/metadata";
 
 export const alt = `${siteConfig.name} portfolio and notebook`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+const fredokaRegular = await readFile(
+  join(process.cwd(), "app/fonts/Fredoka-Regular.ttf"),
+);
+const fredokaSemiBold = await readFile(
+  join(process.cwd(), "app/fonts/Fredoka-SemiBold.ttf"),
+);
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -49,6 +58,7 @@ export default function OpenGraphImage() {
               color: "#111113",
               display: "flex",
               fontSize: 20,
+              fontFamily: "Fredoka",
               fontWeight: 600,
               letterSpacing: "0.06em",
               padding: "10px 22px",
@@ -73,6 +83,7 @@ export default function OpenGraphImage() {
             style={{
               color: "#111113",
               display: "flex",
+              fontFamily: "Fredoka",
               fontSize: 68,
               fontWeight: 600,
               letterSpacing: "-0.045em",
@@ -86,6 +97,7 @@ export default function OpenGraphImage() {
             style={{
               color: "#6e6e76",
               display: "flex",
+              fontFamily: "Fredoka",
               fontSize: 28,
               letterSpacing: "-0.01em",
               lineHeight: 1.45,
@@ -105,7 +117,14 @@ export default function OpenGraphImage() {
             width: "100%",
           }}
         >
-          <div style={{ color: "#111113", display: "flex", fontSize: 22, fontWeight: 500 }}>
+          <div
+            style={{
+              color: "#111113",
+              display: "flex",
+              fontSize: 22,
+              fontWeight: 500,
+            }}
+          >
             {siteConfig.url.replace(/^https?:\/\//, "")}
           </div>
           <div style={{ color: "#6e6e76", display: "flex", fontSize: 20 }}>
@@ -114,6 +133,22 @@ export default function OpenGraphImage() {
         </div>
       </div>
     </div>,
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        {
+          name: "Fredoka",
+          data: fredokaRegular,
+          style: "normal",
+          weight: 400,
+        },
+        {
+          name: "Fredoka",
+          data: fredokaSemiBold,
+          style: "normal",
+          weight: 600,
+        },
+      ],
+    },
   );
 }

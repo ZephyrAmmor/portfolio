@@ -80,7 +80,8 @@
     ui-monospace, "SFMono-Regular", "Cascadia Code", "Segoe UI Mono", Menlo,
     Consolas, monospace;
   --font-math:
-    "CMU Serif", "Latin Modern Roman", "STIX Two Text", Georgia, serif;
+    var(--font-neo-euler), "Neo Euler", "CMU Serif", "Latin Modern Roman",
+    "STIX Two Text", Georgia, serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);

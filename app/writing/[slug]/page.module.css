@@ -7,11 +7,9 @@
 
 .page {
   padding: 110px 0 150px;
-  --reading-font:
-    var(--font-reading, "Literata"), "Literata", "Iowan Old Style",
-    "Palatino Linotype", Georgia, serif;
+  --reading-font: var(--font-fredoka), "Fredoka", ui-rounded, sans-serif;
   position: relative;
-  max-width: 860px;
+  max-width: calc(860px + 6ch);
   margin: 0 auto;
 }
 
@@ -170,9 +168,7 @@ time + .kicker {
   box-shadow: var(--shadow);
 
   /* fonts */
-  --reading-font:
-    var(--font-reading, "Literata"), "Literata", "Iowan Old Style",
-    "Palatino Linotype", Georgia, serif;
+  --reading-font: var(--font-fredoka), "Fredoka", ui-rounded, sans-serif;
   --code-font: var(--font-mono);
 
   /* light-theme monochrome reading tokens */
@@ -218,16 +214,12 @@ time + .kicker {
 .content > p:first-child::first-letter,
 .content > div:first-child > p:first-child::first-letter {
   float: left;
-  margin: 0.08em 0.16em 0 0;
-  padding: 0.06em 0.16em 0.04em;
-  border: 1px solid var(--read-line);
-  border-radius: 0.24em;
+  margin: 0.04em 0.12em 0 0;
   color: var(--read-head);
-  background: var(--code-bg);
   font-family: var(--font-sans);
-  font-size: 3.3em;
-  font-weight: 560;
-  line-height: 0.85;
+  font-size: 2.8em;
+  font-weight: 600;
+  line-height: 0.78;
 }
 
 [data-theme="dark"] .content {
@@ -746,6 +738,7 @@ time + .kicker {
 
 .content :global(.katex) {
   color: var(--math-ink);
+  font-family: var(--font-math);
   font-size: 1.07em;
 }
 

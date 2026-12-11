@@ -62,7 +62,15 @@ export function createMetadata(
       siteName: siteConfig.name,
       locale: siteConfig.locale,
       type: options.type ?? "website",
-      images: ["/opengraph-image"],
+      images: [
+        {
+          url: new URL("/opengraph-image", siteConfig.url).toString(),
+          width: 1200,
+          height: 630,
+          alt: `${title} | ${siteConfig.name}`,
+          type: "image/png",
+        },
+      ],
       ...(options.publishedTime
         ? { publishedTime: options.publishedTime }
         : {}),
@@ -73,7 +81,14 @@ export function createMetadata(
       creator: "@amorzephyr",
       title: `${title} | ${siteConfig.name}`,
       description: pageDescription,
-      images: ["/opengraph-image"],
+      images: [
+        {
+          url: new URL("/opengraph-image", siteConfig.url).toString(),
+          width: 1200,
+          height: 630,
+          alt: `${title} | ${siteConfig.name}`,
+        },
+      ],
     },
   };
 }

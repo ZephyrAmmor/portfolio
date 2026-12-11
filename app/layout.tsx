@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { siteConfig } from "@/lib/metadata";
-import { Fredoka } from "next/font/google";
-import { Literata } from "next/font/google";
 import "./globals.css";
 
-const fredoka = Fredoka({
-  subsets: ["latin"],
+const fredoka = localFont({
+  src: [
+    { path: "./fonts/Fredoka-Light.ttf", weight: "300", style: "normal" },
+    { path: "./fonts/Fredoka-Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Fredoka-Medium.ttf", weight: "500", style: "normal" },
+    { path: "./fonts/Fredoka-SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/Fredoka-Bold.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-fredoka",
   display: "swap",
 });
 
-const literata = Literata({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-reading",
+const neoEuler = localFont({
+  src: "./fonts/NeoEuler.otf",
+  weight: "500",
+  variable: "--font-neo-euler",
   display: "swap",
 });
 
@@ -46,10 +51,11 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     images: [
       {
-        url: "/opengraph-image",
+        url: new URL("/opengraph-image", siteConfig.url).toString(),
         width: 1200,
         height: 630,
         alt: `${siteConfig.name} portfolio and notebook`,
+        type: "image/png",
       },
     ],
   },
@@ -58,7 +64,15 @@ export const metadata: Metadata = {
     creator: "@amorzephyr",
     title: `${siteConfig.name} | Computer Science Student`,
     description: siteConfig.description,
-    images: ["/opengraph-image"],
+    images: [
+      {
+        url: new URL("/opengraph-image", siteConfig.url).toString(),
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name} portfolio and notebook`,
+        type: "image/png",
+      },
+    ],
   },
 };
 
@@ -105,7 +119,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${fredoka.variable} ${literata.variable}`}
+      className={`${fredoka.variable} ${neoEuler.variable}`}
     >
       <body>
         {children}
