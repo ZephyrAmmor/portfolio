@@ -1,0 +1,2336 @@
+---
+title: Every C++ keyword, where it came from, and where it stands today
+description: A long, slow walk through all 93 reserved words of C++26, including when each one first appeared, why it was introduced, what its status is now, and a working code example for each.
+date: 2026-12-11
+updated: 2026-12-11
+type: Reference note
+---
+
+Most people learn C++ keywords the way they learn road signs. You memorise the shape, you remember roughly what it means, and you never ask who put it there. But every keyword in this language is a decision somebody made, usually to fix a real problem, and sometimes to fix a problem that an earlier keyword created.
+
+This post goes through all of them. For each word, I try to answer the same three questions:
+
+- First: when did it appear, in which standard, or before the standards existed?
+- Why: what problem was it introduced to solve?
+- Now: is it healthy, changed, deprecated, removed, or quietly repurposed?
+
+After that, every entry has a short piece of code, so you can see the word doing its job. When a keyword has more than one meaning (and some have four or five), the code shows each meaning separately.
+
+I am not trying to teach you how to use each keyword in depth. That would be a book. I am trying to give you the story behind each word, so the next time you type it, you know what you are standing on.
+
+## How to read the dates
+
+C++ has two kinds of history, and mixing them up causes most of the confusion.
+
+The first is the pre-standard era. Bjarne Stroustrup started working on "C with Classes" at Bell Labs around 1979. It became C++ in 1983, and Cfront, the translator that turned C++ into C, shipped its first commercial release in 1985. Release 2.0 followed in 1989 and brought multiple inheritance, `protected`, and abstract classes. In 1990 the Annotated C++ Reference Manual (the ARM) described templates and exceptions, and compilers began catching up in the early 1990s. In that era there was no committee calendar. Features simply appeared when someone built them.
+
+The second is the standards era:
+
+- C++98 was the first ISO standard, and C++03 was a bug-fix release of it.
+- C++11, C++14, C++17, C++20 and C++23 followed on a roughly three-year rhythm.
+- C++26 is the current one. The committee finished technical work in March 2026, but the ISO approval ballot did not pass unanimously, so the committee reworked and finished again at its November 2026 meeting in Búzios. As far as I can tell, the formal ISO publication is still pending as I write this.
+
+When I say "first support" below, I mean the first standard that contains the word. When the word existed earlier in compilers or in C, I say so. Examples marked C++20, C++23 or C++26 need a compiler and a flag such as `-std=c++20`, `-std=c++23` or `-std=c++2c` that are new enough to understand them.
+
+## How many keywords are there?
+
+The C++98 standard has a table of 63 keywords and a separate table of 11 alternative tokens such as `and` and `not`. The alternative tokens behave like keywords in every practical sense, so they count too. Since then, C++11 added 10 words, C++20 added 8, and C++26 added 1.
+
+$$
+63 + 11 + 10 + 8 + 1 = 93
+$$
+
+You will see slightly different totals in different places, because some lists count the alternative tokens separately and some do not. The version above is the one I use for the rest of this post. If you want a second opinion, the [cppreference keyword page](https://en.cppreference.com/w/cpp/keyword) is the one I trust most.
+
+## The fundamental types
+
+These are the words that name what a value is. Most of them came straight from C, but a few were invented because C++ needed something C did not have.
+
+### `bool`
+
+- First: C++98. The committee adopted it in the early 1990s.
+- Why: Before it, every codebase had its own version. Some used `typedef int bool`, some used an `enum`, and some used macros. A real type lets overloading and templates tell "this is a yes or no" from "this is a number".
+- Now: Stable. C eventually followed with `_Bool` in C99, and C23 finally made `bool` a proper keyword too. Be aware that `std::vector<bool>` is a famous oddity, but that is a library problem, not a keyword problem.
+
+Usage: a function that answers a yes or no question, and a variable that stores the answer.
+
+```cpp
+#include <iostream>
+
+bool is_even(int n) {
+    return n % 2 == 0;
+}
+
+int main() {
+    bool ready = is_even(10);
+
+    if (ready) {
+        std::cout << "ten is even\n";
+    }
+
+    std::cout << std::boolalpha << ready << '\n';   // prints: true
+}
+```
+
+### `true` and `false`
+
+- First: C++98, together with `bool`.
+- Why: They are the only two values of `bool`. Before them, people wrote `#define TRUE 1`, which is a macro pretending to be a language feature.
+- Now: Stable. C23 made them keywords as well.
+
+Usage: initialising flags, returning from predicates, and converting back to integers.
+
+```cpp
+#include <iostream>
+
+constexpr bool verbose = false;
+
+bool contains_negative(const int* values, int count) {
+    for (int i = 0; i < count; ++i) {
+        if (values[i] < 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int main() {
+    int data[] = {3, 8, -2, 5};
+
+    bool found = contains_negative(data, 4);
+    std::cout << found << '\n';                     // prints: 1
+    std::cout << static_cast<int>(false) << '\n';   // prints: 0
+
+    if (verbose) {
+        std::cout << "this line never runs\n";
+    }
+}
+```
+
+### `char`
+
+- First: Inherited from C, so it predates C++ entirely.
+- Why: It is the smallest addressable unit of text, and by definition `sizeof(char)` is 1.
+- Now: Stable, but it carries old baggage. Whether plain `char` is signed is implementation-defined, and `char`, `signed char` and `unsigned char` are three distinct types. C++17 added `std::byte` so that "raw memory" no longer has to be spelled as a character type.
+
+Usage: a single character, a C string, and the proof that the three character types are different.
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+int main() {
+    char grade = 'A';
+    const char* language = "C++";
+
+    std::cout << grade << ' ' << language << '\n';   // A C++
+    std::cout << grade + 1 << '\n';                  // 66, because arithmetic promotes to int
+    std::cout << static_cast<char>(grade + 1) << '\n'; // B
+
+    static_assert(sizeof(char) == 1);
+    static_assert(!std::is_same_v<char, signed char>);
+    static_assert(!std::is_same_v<char, unsigned char>);
+}
+```
+
+### `wchar_t`
+
+- First: C++98 as a keyword. C had it earlier as a typedef in a header.
+- Why: It was meant to hold one character of the widest character set the system supports.
+- Now: Alive but unloved. It is 16 bits on Windows and 32 bits on most Unix systems, so its meaning is not portable. Modern code uses `char8_t`, `char16_t` or `char32_t`, or just plain UTF-8 in `char`.
+
+Usage: wide character and wide string literals use the `L` prefix, and the wide streams print them.
+
+```cpp
+#include <iostream>
+
+int main() {
+    wchar_t letter = L'é';
+    const wchar_t* title = L"Wide text";
+
+    std::wcout << letter << L' ' << title << L'\n';
+    std::wcout << L"size of wchar_t: " << sizeof(wchar_t) << L" bytes\n";
+    // 2 on Windows, usually 4 on Linux and macOS
+}
+```
+
+### `char8_t`
+
+- First: C++20 (proposal P0482).
+- Why: Before it, `u8"text"` literals had type `char`, so the type system could not tell UTF-8 apart from "some local encoding". A distinct type fixes that.
+- Now: Available, but it was a breaking change. In C++20, `u8` literals changed type, and a lot of existing code stopped compiling. Some projects still turn it off with a compiler flag such as `-fno-char8_t`.
+
+Usage: a UTF-8 code unit, a UTF-8 literal, and the matching string type.
+
+```cpp
+#include <string>
+
+int main() {
+    char8_t first = u8'A';
+    const char8_t* greeting = u8"héllo";
+    std::u8string text = u8"héllo wörld";
+
+    // The type is now distinct from char, so this does not compile:
+    // const char* old_style = u8"héllo";   // error in C++20
+
+    return static_cast<int>(text.size());   // counts UTF-8 bytes, not letters
+}
+```
+
+### `char16_t` and `char32_t`
+
+- First: C++11.
+- Why: They hold UTF-16 and UTF-32 code units, with the literal prefixes `u` and `U`. They exist because `wchar_t` could not promise a size.
+- Now: Stable and useful for encoding work, though the library support around them has always been thinner than people expected.
+
+Usage: one code unit each, and the string types that go with them.
+
+```cpp
+#include <string>
+
+int main() {
+    char16_t sharp_s = u'ß';
+    char32_t rocket = U'🚀';
+
+    std::u16string utf16 = u"naïve";
+    std::u32string utf32 = U"naïve";
+
+    // In UTF-32, one char32_t is exactly one code point
+    static_assert(sizeof(char32_t) == 4);
+    static_assert(sizeof(char16_t) == 2);
+
+    return static_cast<int>(utf16.size() + utf32.size()) + (rocket > sharp_s ? 1 : 0);
+}
+```
+
+### `short`, `int` and `long`
+
+- First: C. The C++ addition is `long long`, which arrived in C++11, a few years after C99.
+- Why: They are the integer sizes, with only minimum widths guaranteed, so C could run on very different machines.
+- Now: Stable. One real modernisation happened in C++20, which finally required two's complement representation for signed integers. That quietly ended a decades-old portability worry.
+
+Usage: the three sizes, `long long`, and the one rule the standard does promise.
+
+```cpp
+#include <iostream>
+
+int main() {
+    short small = 32000;
+    int normal = 2'000'000'000;           // digit separators came in C++14
+    long big = 2'000'000'000L;
+    long long huge = 9'000'000'000'000'000'000LL;
+
+    static_assert(sizeof(short) <= sizeof(int));
+    static_assert(sizeof(int) <= sizeof(long));
+    static_assert(sizeof(long) <= sizeof(long long));
+
+    std::cout << small << ' ' << normal << ' ' << big << ' ' << huge << '\n';
+}
+```
+
+### `signed` and `unsigned`
+
+- First: `unsigned` is old C. `signed` was added by the ANSI C committee in 1989 so that `signed char` could exist.
+- Why: Signedness has to be explicit once `char` can be either.
+- Now: Stable, and still a source of bugs. Mixing signed and unsigned in a comparison is one of the most common ways to be surprised by C++.
+
+Usage: explicit signedness, wrap-around, and the classic comparison trap.
+
+```cpp
+#include <iostream>
+
+int main() {
+    signed char cold = -5;
+    unsigned int counter = 0;
+
+    counter = counter - 1;                     // wraps around by definition
+    std::cout << counter << '\n';              // 4294967295 with 32-bit int
+
+    // The trap: -1 is converted to unsigned before the comparison
+    if (-1 < 1u) {
+        std::cout << "you will not see this\n";
+    } else {
+        std::cout << "-1 is not less than 1u\n";
+    }
+
+    std::cout << static_cast<int>(cold) << '\n';
+}
+```
+
+### `float` and `double`
+
+- First: C.
+- Why: Single and double precision floating point.
+- Now: Stable. C++ does not require IEEE 754, though virtually every platform provides it. C++23 added optional fixed-width types such as `std::float32_t`, but as library typedefs and not as keywords.
+
+Usage: the three precisions and the rounding you should expect.
+
+```cpp
+#include <iomanip>
+#include <iostream>
+
+int main() {
+    float f = 0.1f;
+    double d = 0.1;
+    long double ld = 0.1L;     // uses both long and double as keywords
+
+    std::cout << std::setprecision(20);
+    std::cout << f << '\n';    // 0.10000000149011611938
+    std::cout << d << '\n';    // 0.10000000000000000555
+    std::cout << ld << '\n';   // more digits on most x86 compilers
+}
+```
+
+### `void`
+
+- First: Early C++ in the 1980s, and then adopted by ANSI C in 1989.
+- Why: It names "no value", both for functions that return nothing and for generic pointers with `void*`.
+- Now: Stable. One difference from C still trips people up: C++ will not convert `void*` to `T*` implicitly, and `f()` in C++ means "no arguments", whereas in old C it meant "unspecified arguments".
+
+Usage: a function with no result, a function with no parameters, and a generic pointer.
+
+```cpp
+#include <cstdlib>
+#include <iostream>
+
+void greet() {                          // returns nothing
+    std::cout << "hello\n";
+}
+
+int answer(void) {                      // explicit "no parameters" (legal, but `()` is enough in C++)
+    return 42;
+}
+
+int main() {
+    greet();
+
+    void* raw = std::malloc(sizeof(int));
+    int* number = static_cast<int*>(raw);   // C++ requires the cast, C does not
+    *number = answer();
+    std::cout << *number << '\n';
+    std::free(raw);
+}
+```
+
+### `nullptr`
+
+- First: C++11 (proposal N2431, by Herb Sutter and Bjarne Stroustrup).
+- Why: The old null pointer was the integer `0` or the macro `NULL`, and that caused real overload bugs. If you had `f(int)` and `f(char*)`, calling `f(NULL)` picked the wrong one. `nullptr` has its own type, `std::nullptr_t`, which converts to any pointer but never to an integer.
+- Now: The correct way to write a null pointer. C23 borrowed it too, which is a nice reversal of the usual direction.
+
+Usage: the overload that used to be ambiguous, and a safe pointer check.
+
+```cpp
+#include <iostream>
+
+void f(int)   { std::cout << "f(int)\n"; }
+void f(char*) { std::cout << "f(char*)\n"; }
+
+int main() {
+    f(0);          // f(int)
+    f(nullptr);    // f(char*), exactly what you meant
+
+    int* p = nullptr;
+    if (p == nullptr) {
+        std::cout << "p points to nothing\n";
+    }
+
+    std::nullptr_t nothing = nullptr;      // the type of nullptr itself
+    int* q = nothing;
+    (void)q;
+}
+```
+
+## Declarations, storage and constness
+
+This group answers questions like how long a thing lives, who can see it, and whether it can change.
+
+### `auto`
+
+- First: C, where it meant "automatic storage", which was already the default for locals and therefore useless. In C++11 it was given a new meaning.
+- Why: Types had become too long to write by hand, especially with templates and iterators. Letting the compiler deduce the type removed the noise.
+- Now: Very much alive and still growing. C++14 added deduced return types. C++17 added structured bindings, as in `auto [a, b]`. C++20 added abbreviated templates, such as `void f(auto x)`. C++23 added `auto(x)` as an explicit copy. C23 even adopted type-inferring `auto`, copying C++.
+
+Usage: variables, return types, structured bindings, and abbreviated templates.
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+auto twice(int n) { return n * 2; }                 // C++14: deduced return type
+
+void show(auto value) {                             // C++20: abbreviated template
+    std::cout << value << '\n';
+}
+
+int main() {
+    std::map<std::string, std::vector<int>> data{{"a", {1, 2, 3}}};
+
+    // before C++11 you had to write this whole type out:
+    // std::map<std::string, std::vector<int>>::iterator it = data.begin();
+    auto it = data.begin();
+
+    auto [key, values] = *it;                       // C++17: structured binding
+    show(key);
+    show(twice(21));
+    show(values.size());
+}
+```
+
+### `register`
+
+- First: C, as a hint to keep a variable in a CPU register.
+- Why: Early compilers were not good at deciding that for themselves.
+- Now: Removed in C++17, but the word is still reserved, so you cannot use it as an identifier. It was deprecated in C++11. Modern optimisers ignore such hints and do better without them.
+
+Usage: what it looked like, and what to write today. The old form is kept in comments because it no longer compiles.
+
+```cpp
+int sum_to(int n) {
+    // C++98 style, now an error:
+    // register int total = 0;
+
+    int total = 0;                    // today: the optimiser chooses a register itself
+    for (int i = 1; i <= n; ++i) {
+        total += i;
+    }
+    return total;
+}
+
+// You also cannot use the word as a name anymore:
+// int register = 3;                  // error: reserved word
+```
+
+### `static`
+
+- First: C, and extended heavily in C++.
+- Why: It has several jobs. At file scope it means internal linkage. Inside a function it means the variable keeps its value between calls. Inside a class it means the member belongs to the class, not to an object.
+- Now: Alive, with one funny history. File-scope `static` was deprecated in C++98 in favour of unnamed namespaces, and then un-deprecated in C++11 because it was too common and too harmless. C++23 also lets `operator()` and `operator[]` be `static`.
+
+Usage: all four meanings in one file.
+
+```cpp
+#include <iostream>
+
+// 1. File scope: visible only in this translation unit (internal linkage)
+static int helper_calls = 0;
+
+// 2. Function scope: created once, keeps its value between calls
+int next_id() {
+    static int id = 0;
+    return ++id;
+}
+
+// 3. Class scope: shared by the whole class, not by each object
+struct Counter {
+    static int total;
+    static int bump() { return ++total; }
+};
+int Counter::total = 0;
+
+// 4. C++23: a call operator that needs no object
+struct Add {
+    static int operator()(int a, int b) { return a + b; }
+};
+
+int main() {
+    ++helper_calls;
+    std::cout << next_id() << next_id() << next_id() << '\n';   // 123
+    Counter::bump();
+    std::cout << Counter::total << '\n';                         // 1
+    std::cout << Add{}(2, 3) << '\n';                            // 5
+}
+```
+
+### `extern`
+
+- First: C, with C++ adding `extern "C"` in the late 1980s.
+- Why: It declares something defined elsewhere. The string form tells the compiler to use C linkage, which is how C++ can call C libraries.
+- Now: Stable. C++11 added `extern template`, which suppresses repeated implicit template instantiation. Modules in C++20 reduce how often you need declarations like these at all.
+
+Usage: the three common meanings.
+
+```cpp
+#include <string>
+#include <vector>
+
+// 1. A declaration only. The definition lives in another .cpp file.
+extern int global_counter;
+
+// 2. C linkage, so a C library (or C code) can call this function by name
+extern "C" int add_ints(int a, int b) {
+    return a + b;
+}
+
+// 3. "Do not instantiate this here, another file already did" (C++11)
+extern template class std::vector<std::string>;
+
+int read_counter() {
+    return global_counter;
+}
+```
+
+### `thread_local`
+
+- First: C++11.
+- Why: Once the standard gained a memory model and threads, it needed a portable way to say "one copy of this variable per thread". Before that, you used compiler extensions such as `__thread` or `__declspec(thread)`.
+- Now: Stable. C11 had `_Thread_local` and C23 made `thread_local` a keyword. Combine it with `constinit` (C++20) to avoid slow dynamic-initialisation checks.
+
+Usage: each thread counts on its own copy.
+
+```cpp
+#include <iostream>
+#include <thread>
+
+thread_local int calls = 0;
+
+void work(const char* name) {
+    for (int i = 0; i < 3; ++i) {
+        ++calls;                                  // touches this thread's copy only
+    }
+    std::cout << name << " counted " << calls << '\n';   // always 3
+}
+
+int main() {
+    std::thread a(work, "first");
+    std::thread b(work, "second");
+    a.join();
+    b.join();
+
+    std::cout << "main counted " << calls << '\n';       // 0
+}
+```
+
+### `mutable`
+
+- First: C++98.
+- Why: A `const` member function promises not to change the object's visible state, but sometimes it needs to touch a cache, a counter or a mutex. `mutable` marks the members that are allowed to change in a const object.
+- Now: Stable. It also appears in lambdas, where `mutable` lets you modify the captured copies.
+
+Usage: a const getter that keeps statistics, and a lambda with its own state.
+
+```cpp
+#include <iostream>
+#include <mutex>
+
+class Config {
+    int value_ = 7;
+    mutable std::mutex lock_;       // locking does not change the "logical" object
+    mutable int reads_ = 0;         // a counter is bookkeeping, not data
+
+public:
+    int value() const {
+        std::lock_guard<std::mutex> guard(lock_);
+        ++reads_;
+        return value_;
+    }
+    int reads() const { return reads_; }
+};
+
+int main() {
+    const Config cfg;
+    cfg.value();
+    cfg.value();
+    std::cout << cfg.reads() << '\n';          // 2
+
+    auto counter = [n = 0]() mutable { return ++n; };
+    std::cout << counter() << counter() << '\n';   // 12
+}
+```
+
+### `typedef`
+
+- First: C.
+- Why: It gives an existing type a second name.
+- Now: Still valid, but `using` aliases (C++11) are clearer and they work for templates. You still see `typedef` in code that must also compile as C.
+
+Usage: a plain alias, a function-pointer alias, and the modern alternative.
+
+```cpp
+typedef unsigned long ulong;               // plain alias
+typedef void (*Callback)(int);             // function pointer: the name sits in the middle
+
+using Handler = void (*)(int);             // the same type, easier to read
+
+void on_event(int code) { (void)code; }
+
+int main() {
+    ulong size = 10;
+    Callback cb = on_event;
+    Handler h = on_event;
+    cb(1);
+    h(2);
+    return static_cast<int>(size);
+}
+```
+
+### `using`
+
+- First: C++98, for using-declarations and using-directives, to work with namespaces.
+- Why: It brings names into a scope. C++11 added alias declarations (`using X = Y;`) and inheriting constructors. C++17 allowed it in pack expansions, and C++20 added `using enum`.
+- Now: One of the most reused keywords in the language. A reminder, though: `using namespace std;` in a header file is a habit worth avoiding.
+
+Usage: five different jobs.
+
+```cpp
+#include <chrono>
+#include <string>
+#include <vector>
+
+// 1. using-declaration: one name
+using std::string;
+
+// 2. using-directive: a whole namespace (fine inside a function, bad in a header)
+void wait_a_bit() {
+    using namespace std::chrono_literals;
+    auto delay = 250ms;
+    (void)delay;
+}
+
+// 3. alias, and 4. alias template (C++11)
+using Names = std::vector<string>;
+template <class T> using Vec = std::vector<T>;
+
+// 5. inheriting constructors (C++11)
+struct Base {
+    Base(int x) { (void)x; }
+};
+struct Derived : Base {
+    using Base::Base;               // Derived can now be built from an int
+};
+
+// 6. using enum (C++20)
+enum class Color { red, green, blue };
+const char* name(Color c) {
+    using enum Color;
+    switch (c) {
+        case red:   return "red";
+        case green: return "green";
+        case blue:  return "blue";
+    }
+    return "?";
+}
+```
+
+### `const`
+
+- First: Very early C++, in the 1980s. The ANSI C committee adopted it from C++ for C89.
+- Why: It lets the type system say "this will not be modified through this name", which catches mistakes and helps the optimiser.
+- Now: Stable, and one of the best ideas in the language. Note that in C++ a namespace-scope `const` object has internal linkage by default, unlike in C.
+
+Usage: the five places `const` appears, and what each one promises.
+
+```cpp
+#include <string>
+
+const int max_users = 100;                 // 1. a constant object
+
+void print(const std::string& text);       // 2. a promise not to modify the argument
+
+struct Account {
+    int balance = 0;
+    int read() const { return balance; }   // 3. a member function that does not modify the object
+};
+
+int main() {
+    char buffer[] = "hello";
+
+    const char* a = buffer;                // 4a. pointer to const char: cannot write through a
+    char* const b = buffer;                // 4b. const pointer: cannot make b point elsewhere
+    const char* const c = buffer;          // 4c. both
+
+    // a[0] = 'H';     // error
+    b[0] = 'H';        // fine
+    // b = nullptr;    // error
+    (void)c;
+
+    const Account acct;
+    return acct.read() + max_users;        // 5. a const object may only call const members
+}
+```
+
+### `volatile`
+
+- First: C89, added by the ANSI C committee.
+- Why: It tells the compiler that reads and writes have effects it cannot see, as with memory-mapped hardware registers. It is not a threading tool, and `std::atomic` (C++11) is the right answer for that.
+- Now: Narrowed. C++20 deprecated several uses, including some compound assignments on volatile objects (proposal P1152), and C++23 walked part of that back after complaints from embedded developers.
+
+Usage: a hardware register, and a flag set from a signal handler.
+
+```cpp
+#include <csignal>
+#include <cstdint>
+
+// An imaginary status register at a fixed address (typical embedded code).
+// Every read must really read; the compiler may not cache it.
+volatile std::uint32_t* const status_register =
+    reinterpret_cast<volatile std::uint32_t*>(0x40021000);
+
+// A flag written by a signal handler and read by the main loop
+volatile std::sig_atomic_t stop_requested = 0;
+
+void on_signal(int) { stop_requested = 1; }
+
+int main() {
+    std::signal(SIGINT, on_signal);
+    while (!stop_requested) {
+        // the compiler must re-read stop_requested every time around
+    }
+    return 0;
+}
+```
+
+### `constexpr`
+
+- First: C++11 (proposal N2235).
+- Why: Templates were being abused to compute things at compile time, in ways that were hard to read. `constexpr` lets ordinary-looking code run during compilation.
+- Now: Very active. C++14 allowed loops and local variables. C++17 added `if constexpr` and made lambdas implicitly eligible. C++20 allowed virtual functions, `try` blocks, and transient memory allocation. C++26 continues the trend, including (per the committee papers) compile-time exceptions. C23 even copied the word, though for objects only.
+
+Usage: a function, a variable, and a lookup table, all computed before the program runs.
+
+```cpp
+#include <array>
+#include <iostream>
+
+constexpr int factorial(int n) {
+    int result = 1;
+    for (int i = 2; i <= n; ++i) {         // loops are allowed since C++14
+        result *= i;
+    }
+    return result;
+}
+
+constexpr int five_factorial = factorial(5);
+static_assert(five_factorial == 120);
+
+constexpr std::array<int, 6> make_table() {
+    std::array<int, 6> t{};
+    for (int i = 0; i < 6; ++i) t[i] = factorial(i);
+    return t;
+}
+constexpr auto table = make_table();       // built entirely at compile time
+
+int main() {
+    std::cout << table[4] << '\n';         // 24
+    int runtime = 6;
+    std::cout << factorial(runtime) << '\n';   // the same function also works at runtime
+}
+```
+
+### `consteval`
+
+- First: C++20 (proposal P1073).
+- Why: A `constexpr` function may run at compile time but is not forced to. `consteval` marks an immediate function that must produce a constant. It was developed together with the reflection effort.
+- Now: Stable, and a building block of C++26 reflection. C++23 added `if consteval`, and C++26 reflection also uses `consteval` blocks.
+
+Usage: a function that can only be called with compile-time information, and `if consteval` choosing between two paths.
+
+```cpp
+consteval int square(int n) {
+    return n * n;
+}
+
+constexpr int pick(int x) {
+    if consteval {                         // C++23
+        return square(x);                  // compile-time path
+    } else {
+        return x * x;                      // runtime path
+    }
+}
+
+int main() {
+    constexpr int a = square(8);           // fine
+    int n = 8;
+    // int b = square(n);                  // error: n is not a constant expression
+    int c = pick(n);                       // fine: runs the runtime branch
+    return a + c;
+}
+```
+
+### `constinit`
+
+- First: C++20 (proposal P1143).
+- Why: It guarantees that a variable is initialised at compile time, which avoids the infamous static initialisation order fiasco. It does not make the variable const, which surprises people because of the name.
+- Now: Stable, and the best partner for `thread_local`.
+
+Usage: initialised early, but still changeable. Next to it, the other two words for comparison.
+
+```cpp
+#include <iostream>
+
+constexpr int base() { return 10; }
+
+constexpr int fixed = base();              // compile-time AND immutable
+constinit int counter = base();            // compile-time initialised, but mutable
+constinit thread_local int per_thread = 1; // also valid, and avoids a hidden init check
+
+int main() {
+    ++counter;                             // allowed
+    // ++fixed;                            // error
+    std::cout << counter << ' ' << fixed << ' ' << per_thread << '\n';
+}
+```
+
+### `inline`
+
+- First: C with Classes, in the early 1980s. C99 added it to C, with slightly different rules.
+- Why: Originally it was a hint to paste the function body at the call site. Its lasting meaning is different: it allows a definition to appear in more than one translation unit without breaking the One Definition Rule.
+- Now: The modern meaning is about linkage, not speed. C++11 added `inline namespace` for library versioning, and C++17 added inline variables, which finally made header-only constants easy.
+
+Usage: this is what a header file looks like when all three forms are used.
+
+```cpp
+// utils.hpp: included by many .cpp files, and that is fine
+
+#pragma once
+
+// 1. inline function: one definition allowed in every translation unit
+inline int square(int x) { return x * x; }
+
+// 2. inline variable (C++17): no more extern-plus-definition pairs
+inline constexpr double pi = 3.141592653589793;
+
+// 3. inline namespace (C++11): new version is the default, old one stays reachable
+namespace api {
+    namespace v1 { inline int version() { return 1; } }
+    inline namespace v2 { inline int version() { return 2; } }
+}
+// api::version() calls v2, api::v1::version() still calls v1
+```
+
+### `decltype`
+
+- First: C++11 (proposal N2343).
+- Why: It gives you the exact type of an expression, which `auto` cannot always do. It was introduced mostly for generic code, where the return type depends on the arguments.
+- Now: Stable. C++14 added `decltype(auto)`, and C23 chose `typeof` instead of copying it.
+
+Usage: copying a type, computing a return type, and `decltype(auto)` keeping references.
+
+```cpp
+#include <type_traits>
+
+template <class A, class B>
+auto add(A a, B b) -> decltype(a + b) {    // return type depends on both arguments
+    return a + b;
+}
+
+int global = 5;
+int& get_ref() { return global; }
+
+int main() {
+    int x = 0;
+    decltype(x) y = 1;                     // y is an int
+    static_assert(std::is_same_v<decltype(add(1, 2.5)), double>);
+
+    auto a = get_ref();                    // int   (auto drops the reference)
+    decltype(auto) b = get_ref();          // int&  (decltype(auto) keeps it)
+    b = 99;                                // changes global
+    return y + a + global;
+}
+```
+
+### `sizeof`
+
+- First: C.
+- Why: It reports the size of a type or an object, in units of `char`.
+- Now: Stable. C++11 added `sizeof...` for parameter packs, and C++26 adds pack indexing, which makes packs easier to work with.
+
+Usage: types, objects, array element counts, and parameter packs.
+
+```cpp
+#include <cstddef>
+#include <iostream>
+
+template <class... Ts>
+constexpr std::size_t count(Ts...) {
+    return sizeof...(Ts);                  // number of arguments in the pack
+}
+
+int main() {
+    int numbers[10];
+
+    std::cout << sizeof(int) << '\n';                          // usually 4
+    std::cout << sizeof numbers << '\n';                       // 40, parentheses are optional for objects
+    std::cout << sizeof numbers / sizeof numbers[0] << '\n';   // 10 elements
+    std::cout << count(1, 'a', 2.5, "text") << '\n';           // 4
+}
+```
+
+### `alignas` and `alignof`
+
+- First: C++11 (proposal N2341).
+- Why: Some hardware, such as SIMD units, needs data at specific addresses, and cache lines matter for performance. Before this, every compiler had its own extension. `alignof(T)` asks for a type's alignment, and `alignas(n)` demands one.
+- Now: Stable. C11 added `_Alignas` and `_Alignof`, and C23 made them plain keywords.
+
+An alignment is always a power of two, $2^k$. An address `a` is correctly aligned for `T` when $a \bmod \text{alignof}(T) = 0$.
+
+Usage: ask what a type needs, and demand something stricter.
+
+```cpp
+#include <iostream>
+
+struct Plain {
+    char c;
+    double d;
+};
+
+struct alignas(64) CacheLine {             // one object per cache line avoids false sharing
+    int value;
+};
+
+alignas(16) float simd_lane[4];            // aligned for 128-bit vector loads
+
+int main() {
+    std::cout << alignof(char) << '\n';        // 1
+    std::cout << alignof(double) << '\n';      // usually 8
+    std::cout << alignof(Plain) << '\n';       // usually 8
+    std::cout << alignof(CacheLine) << '\n';   // 64
+
+    static_assert(alignof(CacheLine) == 64);
+    (void)simd_lane;
+}
+```
+
+## Control flow
+
+Almost every word in this section is from C and has barely moved. What changed is what you can put around them.
+
+### `if` and `else`
+
+- First: C.
+- Why: Branching.
+- Now: Grown a lot. C++17 added an init-statement, so you can write `if (auto it = m.find(k); it != m.end())`, and also `if constexpr`. C++23 added `if consteval`.
+
+Usage: a plain branch, an init-statement, and a compile-time branch inside a template.
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+#include <type_traits>
+
+template <class T>
+void describe(const T& value) {
+    if constexpr (std::is_integral_v<T>) {         // decided at compile time
+        std::cout << value << " is an integer\n";
+    } else {
+        std::cout << value << " is something else\n";
+    }
+}
+
+int main() {
+    int score = 72;
+    if (score >= 90) {
+        std::cout << "A\n";
+    } else if (score >= 70) {
+        std::cout << "B\n";
+    } else {
+        std::cout << "C\n";
+    }
+
+    std::map<std::string, int> ages{{"Sara", 31}};
+    if (auto it = ages.find("Sara"); it != ages.end()) {   // C++17: `it` only lives here
+        std::cout << it->second << '\n';
+    } else {
+        std::cout << "not found\n";
+    }
+
+    describe(42);
+    describe(std::string("text"));
+}
+```
+
+### `switch` and `case`
+
+- First: C.
+- Why: Multi-way branching on an integer or enum.
+- Now: Stable. C++17 added an init-statement here too and the `[[fallthrough]]` attribute to document intended fall-through.
+
+Usage: grouped cases, deliberate fall-through, and an init-statement.
+
+```cpp
+#include <iostream>
+
+enum class Day { mon, tue, wed, thu, fri, sat, sun };
+
+const char* kind(Day d) {
+    switch (d) {
+        case Day::sat:
+        case Day::sun:
+            return "weekend";
+        default:
+            return "weekday";
+    }
+}
+
+int main() {
+    int level = 2;
+    switch (int bonus = level * 10; level) {      // C++17: init-statement
+        case 1:
+            std::cout << "level one\n";
+            break;
+        case 2:
+            std::cout << "level two, bonus " << bonus << '\n';
+            [[fallthrough]];                      // we meant this
+        case 3:
+            std::cout << "levels two and three share this line\n";
+            break;
+    }
+    std::cout << kind(Day::sun) << '\n';
+}
+```
+
+### `default`
+
+- First: C, as the default label of a `switch`.
+- Why: The "everything else" case.
+- Now: It has a second life. In C++11 it also means `= default`, so you can ask the compiler to generate a special member function. C++20 extends that to defaulted comparisons, including `operator<=>`.
+
+Usage: both meanings.
+
+```cpp
+#include <compare>
+#include <iostream>
+
+struct Point {
+    int x = 0;
+    int y = 0;
+
+    Point() = default;                                 // ask for the compiler-generated constructor
+    Point(int x_, int y_) : x(x_), y(y_) {}
+
+    auto operator<=>(const Point&) const = default;    // C++20: generate all six comparisons
+};
+
+int main() {
+    Point a{1, 2}, b{1, 3};
+    std::cout << (a < b) << (a == b) << '\n';          // 10
+
+    switch (a.x) {
+        case 0:  std::cout << "zero\n"; break;
+        default: std::cout << "something else\n"; break;   // the old meaning
+    }
+}
+```
+
+### `for`
+
+- First: C.
+- Why: Loops with an initialiser, a condition and a step.
+- Now: C++11 added the range-based `for`, which removed a huge amount of iterator boilerplate. C++20 added an init-statement for it, and C++26 adds `template for` (expansion statements) to loop over compile-time sequences.
+
+Usage: the classic form, the range form, the C++20 init form, and the C++26 expansion statement.
+
+```cpp
+#include <iostream>
+#include <tuple>
+#include <vector>
+
+int main() {
+    for (int i = 0; i < 3; ++i) {                      // classic
+        std::cout << i;
+    }
+    std::cout << '\n';
+
+    std::vector<int> v{10, 20, 30};
+    for (int x : v) {                                  // C++11: range-based
+        std::cout << x << ' ';
+    }
+    std::cout << '\n';
+
+    for (auto copy = v; int x : copy) {                // C++20: init-statement
+        std::cout << x + 1 << ' ';
+    }
+    std::cout << '\n';
+
+    std::tuple t{1, 2.5, 'c'};
+    template for (const auto& item : t) {              // C++26: loops over different types
+        std::cout << item << ' ';
+    }
+    std::cout << '\n';
+}
+```
+
+### `while` and `do`
+
+- First: C.
+- Why: Loops that test before the body, and loops that test after it.
+- Now: Unchanged.
+
+Usage: `while` may run zero times, `do` always runs at least once.
+
+```cpp
+#include <iostream>
+
+int main() {
+    int n = 5;
+    while (n > 0) {                       // tests first
+        std::cout << n-- << ' ';
+    }
+    std::cout << '\n';
+
+    int attempts = 0;
+    do {                                  // body first, then the test
+        ++attempts;
+        std::cout << "attempt " << attempts << '\n';
+    } while (attempts < 3);
+}
+```
+
+### `break` and `continue`
+
+- First: C.
+- Why: Leave a loop or `switch` early, or skip to the next iteration.
+- Now: Unchanged.
+
+Usage: skip the odd numbers, and stop at the first number over 8.
+
+```cpp
+#include <iostream>
+
+int main() {
+    for (int i = 1; i <= 20; ++i) {
+        if (i % 2 != 0) {
+            continue;                     // go straight to the next i
+        }
+        if (i > 8) {
+            break;                        // leave the loop entirely
+        }
+        std::cout << i << ' ';            // 2 4 6 8
+    }
+    std::cout << '\n';
+}
+```
+
+### `goto`
+
+- First: C.
+- Why: An unconditional jump to a label.
+- Now: Still in the language, still criticised since Dijkstra's famous 1968 letter. C++ adds one rule that C does not have: you cannot jump past the initialisation of a variable into its scope. RAII has replaced most of the reasons people used `goto` for cleanup.
+
+Usage: the one case where many people still accept it, which is breaking out of nested loops.
+
+```cpp
+#include <iostream>
+
+int main() {
+    for (int row = 0; row < 5; ++row) {
+        for (int col = 0; col < 5; ++col) {
+            if (row * col == 6) {
+                std::cout << "found at " << row << ',' << col << '\n';
+                goto done;                // leaves both loops at once
+            }
+        }
+    }
+done:
+    std::cout << "finished\n";
+
+    // goto skip;
+    // int x = 5;          // jumping over this would be an error in C++
+    // skip: ;
+}
+```
+
+### `return`
+
+- First: C.
+- Why: Leave a function and hand back a value.
+- Now: Surprisingly active. C++17 guaranteed copy elision for temporaries, and C++20 and C++23 expanded implicit moves on return. In coroutines, `return` is replaced by `co_return`.
+
+Usage: early return, returning a local by value (which is cheap), and returning a pair.
+
+```cpp
+#include <string>
+#include <utility>
+
+std::string make_greeting(const std::string& name) {
+    if (name.empty()) {
+        return "hello, stranger";                  // early return
+    }
+    std::string text = "hello, " + name;
+    return text;                                   // moved or elided, never an expensive copy
+}
+
+std::pair<int, int> min_max(int a, int b) {
+    return a < b ? std::pair{a, b} : std::pair{b, a};
+}
+
+int main() {
+    auto [low, high] = min_max(9, 4);
+    return make_greeting("Sara").size() + low + high;
+}
+```
+
+## Classes and objects
+
+This is where C++ stops being C with extras and becomes its own language.
+
+### `class`
+
+- First: C with Classes, around 1979. The idea came from Simula.
+- Why: It binds data and the functions that operate on it into one type with controlled access.
+- Now: Stable. The same word is reused in `enum class`, and in older template parameter lists as `template <class T>`.
+
+Usage: a type that protects its own invariant.
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+class BankAccount {
+    long balance_;                         // private by default in a class
+
+public:
+    explicit BankAccount(long opening) : balance_(opening) {}
+
+    void withdraw(long amount) {
+        if (amount > balance_) {
+            throw std::runtime_error("insufficient funds");
+        }
+        balance_ -= amount;                // the invariant balance_ >= 0 can never be broken from outside
+    }
+    long balance() const { return balance_; }
+};
+
+int main() {
+    BankAccount acct(100);
+    acct.withdraw(30);
+    std::cout << acct.balance() << '\n';   // 70
+}
+```
+
+### `struct`
+
+- First: C.
+- Why: A bundle of members. In C++ it is identical to `class` except that its default access is public.
+- Now: Unchanged. By convention, `struct` is used for plain data and `class` for types with invariants.
+
+Usage: plain data, with a member function for good measure.
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+struct Vec2 {
+    double x;
+    double y;
+
+    double length() const { return std::sqrt(x * x + y * y); }
+};
+
+int main() {
+    Vec2 v{3.0, 4.0};                      // aggregate initialisation
+    std::cout << v.length() << '\n';       // 5
+}
+```
+
+### `union`
+
+- First: C.
+- Why: Several members share the same storage.
+- Now: C++11 loosened the rules (unrestricted unions), but reading a member other than the one you last wrote is undefined behaviour in C++, unlike in C. Use `std::variant` (C++17) for safe alternatives, and `std::bit_cast` (C++20) for type punning.
+
+Usage: a tagged union by hand, and the safe modern alternative.
+
+```cpp
+#include <bit>
+#include <cstdint>
+#include <iostream>
+#include <variant>
+
+union Number {
+    std::int32_t i;
+    float f;
+};
+
+struct Tagged {
+    bool is_int;
+    Number value;                          // only the member named by is_int may be read
+};
+
+int main() {
+    Tagged t{true, {}};
+    t.value.i = 42;
+    if (t.is_int) std::cout << t.value.i << '\n';
+
+    // Reading the bits of a float safely, without union tricks:
+    std::uint32_t bits = std::bit_cast<std::uint32_t>(1.0f);
+    std::cout << std::hex << bits << '\n';           // 3f800000
+
+    std::variant<int, float> v = 3.5f;               // the checked version of a union
+    std::cout << std::get<float>(v) << '\n';
+}
+```
+
+### `enum`
+
+- First: C.
+- Why: Named integer constants.
+- Now: C++11 added scoped enumerations (`enum class`) and fixed underlying types, because old enums leaked their names into the surrounding scope and converted to int silently. C++20 added `using enum`, and C++26 reflection can enumerate an enum's values at compile time.
+
+Usage: the old style, the scoped style, and a fixed underlying type.
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+enum Color { red, green, blue };                        // old style: names leak into the scope
+// int red = 1;      // would clash with the enumerator above
+
+enum class Level : std::uint8_t { low = 1, mid, high }; // scoped, one byte
+
+int main() {
+    Color c = green;
+    int as_int = c;                                     // silent conversion (a bug waiting)
+
+    Level l = Level::mid;
+    // int bad = l;                                     // error, which is the point
+    int good = static_cast<int>(l);                     // explicit
+
+    std::cout << as_int << ' ' << good << ' ' << sizeof(Level) << '\n';   // 1 2 1
+}
+```
+
+### `public`, `private` and `protected`
+
+- First: `public` and `private` come from C with Classes. `protected` arrived in Cfront release 2.0 in 1989, alongside multiple inheritance.
+- Why: They control who can touch which members. `protected` exists specifically for derived classes.
+- Now: Stable. These are an access control mechanism, not a security boundary.
+
+Usage: each level, and the same words used for inheritance.
+
+```cpp
+#include <iostream>
+
+class Shape {
+public:                                    // anyone may use this
+    double area() const { return compute(); }
+
+protected:                                 // this class and its children
+    virtual double compute() const { return 0; }
+
+private:                                   // this class only
+    int id_ = 1;
+};
+
+class Square : public Shape {              // "is-a": public members stay public
+    double side_ = 3;
+protected:
+    double compute() const override { return side_ * side_; }   // allowed: it is protected, not private
+};
+
+class Stack : private Shape {              // "implemented in terms of": hidden from users
+};
+
+int main() {
+    Square s;
+    std::cout << s.area() << '\n';         // 9
+    // s.compute();                        // error: protected
+    // Stack().area();                     // error: private inheritance
+}
+```
+
+### `friend`
+
+- First: C with Classes.
+- Why: Sometimes a function or class legitimately needs private access without being a member, like an `operator<<` for streams.
+- Now: Stable. C++11 simplified the syntax (`friend T;`), and C++26 allows friend declarations that expand a parameter pack.
+
+Usage: a friend function, a friend class, and a friend template parameter.
+
+```cpp
+#include <iostream>
+
+class Secret {
+    int code_ = 1234;
+
+    friend std::ostream& operator<<(std::ostream& out, const Secret& s) {
+        return out << "Secret(" << s.code_ << ')';        // allowed to read code_
+    }
+    friend class Auditor;                                 // a whole class may look inside
+};
+
+class Auditor {
+public:
+    int peek(const Secret& s) const { return s.code_; }
+};
+
+template <class Policy>
+class Guarded {
+    int data_ = 7;
+    friend Policy;                                        // C++11: friend a template parameter
+};
+
+int main() {
+    Secret s;
+    std::cout << s << ' ' << Auditor{}.peek(s) << '\n';
+}
+```
+
+### `this`
+
+- First: C with Classes.
+- Why: A pointer to the current object inside a member function.
+- Now: C++17 allowed capturing `*this` by value in lambdas. C++23 added "deducing this", where `this` appears as an explicit first parameter and lets one function template replace several `const` and `&` overloads.
+
+Usage: the classic uses, and the C++23 explicit object parameter.
+
+```cpp
+#include <iostream>
+#include <utility>
+
+class Builder {
+    int width_ = 0;
+    int height_ = 0;
+
+public:
+    Builder& width(int w)  { this->width_ = w;  return *this; }   // chaining
+    Builder& height(int h) { this->height_ = h; return *this; }
+    int area() const { return width_ * height_; }
+
+    // C++23: one definition that works for const, non-const, lvalue and rvalue objects
+    template <class Self>
+    auto&& get_width(this Self&& self) { return std::forward<Self>(self).width_; }
+};
+
+int main() {
+    Builder b;
+    b.width(4).height(5);
+    std::cout << b.area() << ' ' << b.get_width() << '\n';   // 20 4
+}
+```
+
+Capturing `*this` is only legal inside a member function, so it needs its own example:
+
+```cpp
+struct Timer {
+    int ticks = 3;
+
+    auto make_reader() const {
+        return [*this]() { return ticks; };    // C++17: copies the whole object into the lambda
+    }
+};
+
+int main() {
+    auto reader = Timer{}.make_reader();       // still safe, even though the temporary Timer is gone
+    return reader();
+}
+```
+
+### `virtual`
+
+- First: C++ in 1983, influenced by Simula.
+- Why: It enables runtime polymorphism, where a call through a base pointer runs the derived override. It also appears in virtual inheritance, which solves the diamond problem, and in pure virtual functions (`= 0`), which make a class abstract.
+- Now: Stable. C++11 added `override` and `final` as contextual words to catch mistakes, and C++20 allows `constexpr` virtual functions.
+
+Usage: a virtual function, a pure virtual interface, a virtual destructor, and a virtual base.
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+struct Animal {
+    virtual ~Animal() = default;               // virtual destructor: delete through Animal* is safe
+    virtual void speak() const = 0;            // pure virtual: Animal is abstract
+};
+
+struct Dog : Animal {
+    void speak() const override { std::cout << "woof\n"; }
+};
+struct Cat : Animal {
+    void speak() const override { std::cout << "meow\n"; }
+};
+
+// Virtual inheritance: Pet has only one Animal inside it, not two
+struct Walker : virtual Animal {};
+struct Swimmer : virtual Animal {};
+struct Duck : Walker, Swimmer {
+    void speak() const override { std::cout << "quack\n"; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Animal>> zoo;
+    zoo.push_back(std::make_unique<Dog>());
+    zoo.push_back(std::make_unique<Cat>());
+    zoo.push_back(std::make_unique<Duck>());
+
+    for (const auto& a : zoo) a->speak();      // woof, meow, quack
+}
+```
+
+### `explicit`
+
+- First: C++98, added in the early 1990s.
+- Why: A constructor taking one argument also acts as an implicit conversion, which can surprise you. For example, `std::vector<int> v = 5;` would otherwise silently build a five-element vector. `explicit` forbids that.
+- Now: C++11 extended it to conversion operators, and C++20 added `explicit(bool)` so templates can make it conditional. Making single-argument constructors `explicit` by default is still good advice.
+
+Usage: a constructor, a conversion operator, and a conditional form.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <type_traits>
+
+struct Meters {
+    double value;
+    explicit Meters(double v) : value(v) {}          // no accidental double -> Meters
+};
+
+struct Flag {
+    explicit operator bool() const { return on; }    // C++11: no accidental Flag -> int
+    bool on = true;
+};
+
+template <class T>
+struct Wrapper {
+    T held;
+    explicit(!std::is_convertible_v<int, T>)         // C++20: explicit only when needed
+    Wrapper(int x) : held(x) {}
+};
+
+void travel(Meters m) { std::cout << m.value << '\n'; }
+
+int main() {
+    // travel(5.0);               // error: no implicit conversion
+    travel(Meters(5.0));          // fine
+
+    Flag f;
+    if (f) std::cout << "flag is on\n";              // contextual conversion still works
+    // int n = f;                 // error
+
+    Wrapper<double> ok = 3;       // allowed, int converts to double
+    (void)ok;
+}
+```
+
+### `operator`
+
+- First: C++ from the early 1980s.
+- Why: It lets user types behave like built-ins. It spells operator overloads, conversions, and later more.
+- Now: Still growing. C++11 added user-defined literals with `operator""`. C++20 added the three-way comparison `operator<=>`. C++23 added multi-dimensional `operator[]`.
+
+Usage: arithmetic, streaming, a literal suffix, a call operator, and a C++23 subscript.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+struct Money {
+    long cents;
+
+    Money operator+(Money other) const { return {cents + other.cents}; }
+    bool operator==(const Money&) const = default;
+    explicit operator double() const { return cents / 100.0; }   // conversion operator
+};
+
+std::ostream& operator<<(std::ostream& out, Money m) {
+    return out << m.cents / 100 << '.' << (m.cents % 100 < 10 ? "0" : "") << m.cents % 100;
+}
+
+Money operator""_usd(unsigned long long dollars) {               // C++11: user-defined literal
+    return {static_cast<long>(dollars) * 100};
+}
+
+struct Multiplier {
+    int factor;
+    int operator()(int x) const { return x * factor; }           // makes the object callable
+};
+
+struct Grid {
+    std::vector<int> cells = std::vector<int>(9);
+    int& operator[](int row, int col) { return cells[row * 3 + col]; }   // C++23
+};
+
+int main() {
+    Money total = 5_usd + 2_usd;
+    std::cout << total << ' ' << static_cast<double>(total) << '\n';   // 7.00 7
+    std::cout << Multiplier{3}(14) << '\n';                              // 42
+
+    Grid g;
+    g[1, 2] = 8;
+}
+```
+
+### `new`
+
+- First: C++ in the mid-1980s, replacing the earlier trick of assigning to `this` in constructors.
+- Why: It allocates memory and runs a constructor in one safe step, unlike `malloc`.
+- Now: Stable, with extras such as placement new, aligned new (C++17) and `constexpr` allocation (C++20). In modern code, you reach for `std::make_unique` before raw `new`.
+
+Usage: single objects, arrays, placement, and the failure-free form.
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <new>
+
+struct Widget {
+    int id;
+    explicit Widget(int i) : id(i) { std::cout << "built " << id << '\n'; }
+    ~Widget() { std::cout << "destroyed " << id << '\n'; }
+};
+
+int main() {
+    Widget* one = new Widget(1);               // allocate and construct
+    int* many = new int[5]{1, 2, 3, 4, 5};     // array form
+
+    alignas(Widget) unsigned char buffer[sizeof(Widget)];
+    Widget* placed = new (buffer) Widget(2);   // placement new: construct in existing memory
+    placed->~Widget();                         // you must destroy it yourself
+
+    int* maybe = new (std::nothrow) int[1'000'000];   // returns nullptr instead of throwing
+    delete[] maybe;
+
+    delete[] many;
+    delete one;
+
+    auto safer = std::make_unique<Widget>(3);  // what you should usually write instead
+}
+```
+
+### `delete`
+
+- First: C++ in the mid-1980s.
+- Why: It runs the destructor and frees the memory.
+- Now: In C++11 it gained a second meaning, `= delete`, to remove functions from overload resolution, such as forbidding copies. C++26 lets you attach a reason string, as in `= delete("use the other overload")`.
+
+Usage: the operator, the deleted functions, and the C++26 reason.
+
+```cpp
+#include <utility>
+
+struct Handle {
+    Handle() = default;
+    Handle(const Handle&) = delete;                 // no copying
+    Handle& operator=(const Handle&) = delete;
+    Handle(Handle&&) = default;                     // moving is fine
+
+    void use(int) {}
+    void use(double) = delete("pass an int, not a double");   // C++26
+    void use(bool) = delete;                        // pre-C++26 form, no message
+};
+
+int main() {
+    Handle h;
+    // Handle copy = h;     // error: copy constructor is deleted
+    Handle moved = std::move(h);
+    moved.use(3);
+
+    int* p = new int(10);
+    delete p;               // the operator: destroy and free
+    int* arr = new int[4];
+    delete[] arr;           // arrays use the [] form
+}
+```
+
+## Templates and constraints
+
+### `template`
+
+- First: Described in the 1990 ARM, and implemented in compilers in the early 1990s. It was standardised in C++98.
+- Why: Generic programming without giving up speed. The compiler generates code per type.
+- Now: Constantly extended. Variadic templates came in C++11, variable templates in C++14, class template argument deduction and fold expressions in C++17, and template lambdas in C++20. C++26 adds `template for`. The word is also used to disambiguate, as in `x.template f<int>()`.
+
+Usage: a function template, a class template, a variadic template, a variable template, and the disambiguator.
+
+```cpp
+#include <iostream>
+#include <string>
+
+// function template
+template <class T>
+T largest(T a, T b) { return a < b ? b : a; }
+
+// class template
+template <class T>
+class Box {
+    T item_;
+public:
+    explicit Box(T item) : item_(std::move(item)) {}
+    const T& get() const { return item_; }
+};
+
+// variadic template with a C++17 fold expression
+template <class... Ts>
+auto sum(Ts... values) { return (values + ...); }
+
+// variable template (C++14)
+template <class T>
+constexpr T zero = T(0);
+
+// the disambiguating use: f is a member template of a dependent type
+struct Printer {
+    template <class T> void print(T v) const { std::cout << v << '\n'; }
+};
+template <class P>
+void call(const P& p) { p.template print<int>(7); }
+
+int main() {
+    std::cout << largest(3, 9) << '\n';             // 9
+    Box box{std::string("hi")};                     // C++17: the type is deduced
+    std::cout << box.get() << '\n';
+    std::cout << sum(1, 2, 3, 4) << '\n';           // 10
+    std::cout << zero<double> << '\n';              // 0
+    call(Printer{});
+}
+```
+
+### `typename`
+
+- First: C++98, added in the early 1990s.
+- Why: Inside templates, the compiler cannot always tell whether `T::name` is a type or a value. `typename` says "this is a type". It can also replace `class` in a template parameter list.
+- Now: C++20 relaxed many places where you used to need it, so you now write it less often.
+
+Usage: both jobs.
+
+```cpp
+#include <vector>
+
+template <typename T>                              // job 1: same as `class T`
+typename T::value_type first_item(const T& container) {
+    // job 2: tell the compiler that T::const_iterator is a type, not a static member
+    typename T::const_iterator it = container.begin();
+    return *it;
+}
+
+int main() {
+    std::vector<int> v{7, 8, 9};
+    return first_item(v);                          // 7
+}
+```
+
+### `concept`
+
+- First: C++20 (proposal P0734).
+- Why: To put named, readable requirements on template parameters, so errors say "this type is not sortable" instead of printing two pages of nonsense.
+- Now: Stable and widely used in the standard library. The story is worth knowing. A first design for "C++0x concepts" was removed from the draft in 2009 because it was too complex. A smaller "Concepts Lite" design became a Technical Specification in 2015 and landed in C++20. GCC 10 was the first mainstream compiler to ship it in `-std=c++20`.
+
+Usage: define a concept, then use it in three equivalent ways.
+
+```cpp
+#include <concepts>
+#include <iostream>
+
+template <class T>
+concept Number = std::integral<T> || std::floating_point<T>;
+
+template <Number T>                                // way 1: in the parameter list
+T twice(T x) { return x + x; }
+
+template <class T>
+    requires Number<T>                             // way 2: a requires-clause
+T half(T x) { return x / 2; }
+
+Number auto triple(Number auto x) {                // way 3: constrained auto
+    return x * 3;
+}
+
+int main() {
+    std::cout << twice(21) << ' ' << half(9.0) << ' ' << triple(5) << '\n';
+    // twice("text");      // error: "const char*" does not satisfy Number
+}
+```
+
+### `requires`
+
+- First: C++20, with `concept`.
+- Why: It starts a requires-clause (a condition on a template) or a requires-expression (a check of what code would compile).
+- Now: Stable.
+
+Usage: a requires-expression with several kinds of requirement, used inside a concept.
+
+```cpp
+#include <concepts>
+#include <iostream>
+#include <string>
+
+template <class T>
+concept Printable = requires(T value, std::ostream& out) {
+    out << value;                                  // simple requirement: this must compile
+    typename T::value_type;                        // type requirement
+    { value.size() } -> std::convertible_to<std::size_t>;   // compound requirement
+    requires sizeof(T) > 1;                        // nested requirement
+};
+
+template <Printable T>
+void show(const T& x) { std::cout << x << '\n'; }
+
+int main() {
+    show(std::string("works"));                    // string has value_type and size()
+    // show(42);                                   // error: int has no value_type
+}
+```
+
+## Casts and runtime type information
+
+C-style casts are a single tool that does five different jobs. The four named casts split those jobs so that you can search for them and so the compiler can check your intent. All five words appeared in C++98 (proposed by Stroustrup in the early 1990s).
+
+### `static_cast`
+
+- First: C++98.
+- Why: It performs ordinary, well-defined conversions, such as `int` to `double`, or base to derived when you are sure.
+- Now: Stable, and the cast you should reach for first.
+
+Usage: numeric conversion, downcast you are sure of, and `void*` back to a typed pointer.
+
+```cpp
+#include <iostream>
+
+struct Base { virtual ~Base() = default; };
+struct Derived : Base { int extra = 5; };
+
+int main() {
+    int total = 7, count = 2;
+    double average = static_cast<double>(total) / count;      // 3.5, not 3
+    std::cout << average << '\n';
+
+    Derived d;
+    Base* b = &d;
+    Derived* back = static_cast<Derived*>(b);                 // you promise it really is a Derived
+    std::cout << back->extra << '\n';
+
+    void* raw = &total;
+    int* typed = static_cast<int*>(raw);
+    std::cout << *typed << '\n';
+}
+```
+
+### `dynamic_cast`
+
+- First: C++98.
+- Why: It performs a checked conversion in a class hierarchy at runtime. If it is wrong, you get a null pointer or an exception.
+- Now: Stable. It depends on runtime type information, which some projects disable with `-fno-rtti`. C++20 allows it in `constexpr` code.
+
+Usage: the pointer form returns null, and the reference form throws.
+
+```cpp
+#include <iostream>
+#include <typeinfo>
+
+struct Shape { virtual ~Shape() = default; };
+struct Circle : Shape { double radius = 2; };
+struct Square : Shape { double side = 3; };
+
+int main() {
+    Square sq;
+    Shape* shape = &sq;
+
+    if (Circle* c = dynamic_cast<Circle*>(shape)) {            // pointer form
+        std::cout << "circle " << c->radius << '\n';
+    } else {
+        std::cout << "not a circle\n";                         // this runs
+    }
+
+    try {
+        Circle& ref = dynamic_cast<Circle&>(*shape);           // reference form
+        (void)ref;
+    } catch (const std::bad_cast&) {
+        std::cout << "bad_cast thrown\n";
+    }
+}
+```
+
+### `const_cast`
+
+- First: C++98.
+- Why: It adds or removes `const` and `volatile`.
+- Now: Stable. Remember that modifying an object that was originally defined `const` through a cast is undefined behaviour.
+
+Usage: the legitimate case, which is calling an old API that forgot `const`.
+
+```cpp
+#include <iostream>
+
+// A badly written C-style API: it only reads, but the signature says char*
+void legacy_print(char* text) { std::cout << text << '\n'; }
+
+int main() {
+    const char* message = "hello";
+    legacy_print(const_cast<char*>(message));      // fine, because legacy_print never writes
+
+    int x = 10;
+    const int& view = x;
+    const_cast<int&>(view) = 11;                   // fine, x was never really const
+    std::cout << x << '\n';
+
+    const int y = 10;
+    // const_cast<int&>(y) = 11;                   // undefined behaviour: y really is const
+    (void)y;
+}
+```
+
+### `reinterpret_cast`
+
+- First: C++98.
+- Why: A low-level reinterpretation of bits, such as pointer to integer. It is loud on purpose, so it shows up in code review.
+- Now: Stable, and still dangerous.
+
+Usage: pointer to integer and back, and viewing an object as bytes (one of the few well-defined uses).
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    int value = 0x01020304;
+
+    auto address = reinterpret_cast<std::uintptr_t>(&value);   // pointer to integer
+    auto* again = reinterpret_cast<int*>(address);             // and back
+    std::cout << *again << '\n';
+
+    // Looking at the bytes of an object through unsigned char is allowed
+    auto* bytes = reinterpret_cast<unsigned char*>(&value);
+    std::cout << static_cast<int>(bytes[0]) << '\n';           // 4 on little-endian machines
+}
+```
+
+### `typeid`
+
+- First: C++98, with runtime type information (proposed by Bjarne Stroustrup and Dmitry Lenkov).
+- Why: It returns a `std::type_info` that describes the dynamic type of an object.
+- Now: Stable. C++26 compile-time reflection is a much richer alternative when you do not need runtime answers.
+
+Usage: static type, dynamic type, and comparison.
+
+```cpp
+#include <iostream>
+#include <typeinfo>
+
+struct Animal { virtual ~Animal() = default; };
+struct Dog : Animal {};
+
+int main() {
+    std::cout << typeid(int).name() << '\n';          // implementation-defined text, e.g. "i"
+
+    Dog dog;
+    Animal& pet = dog;
+    std::cout << typeid(pet).name() << '\n';          // the real type: Dog (because Animal is polymorphic)
+
+    if (typeid(pet) == typeid(Dog)) {
+        std::cout << "it is exactly a Dog\n";
+    }
+}
+```
+
+## Exceptions, assertions and contracts
+
+### `try`, `catch` and `throw`
+
+- First: Described in the 1990 ARM and standardised in C++98.
+- Why: To separate error handling from the normal path and to let errors travel through frames that do not care. C++ chose the termination model, where the throwing code does not resume, over resumption.
+- Now: Stable. Function-try-blocks exist but are rare. Old-style dynamic exception specifications such as `throw(int)` were deprecated in C++11 and removed in C++17, and the empty `throw()` was removed in C++20. C++26 is also moving toward allowing exceptions in constant evaluation.
+
+Usage: throwing, catching by type, rethrowing, and a catch-all.
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int parse_age(const std::string& text) {
+    int age = std::stoi(text);                         // throws std::invalid_argument
+    if (age < 0 || age > 150) {
+        throw std::out_of_range("age is not realistic");   // throw
+    }
+    return age;
+}
+
+int main() {
+    for (const char* input : {"34", "abc", "400"}) {
+        try {
+            std::cout << parse_age(input) << '\n';
+        } catch (const std::invalid_argument& e) {     // most specific first
+            std::cout << "not a number\n";
+        } catch (const std::exception& e) {            // everything else from the standard library
+            std::cout << "problem: " << e.what() << '\n';
+        }
+    }
+
+    try {
+        try {
+            throw 42;
+        } catch (int) {
+            throw;                                     // rethrow the same exception
+        }
+    } catch (...) {                                    // catch-all
+        std::cout << "something was thrown\n";
+    }
+}
+```
+
+### `noexcept`
+
+- First: C++11.
+- Why: A promise that a function does not throw. This matters most for move operations, because `std::vector` only uses a move constructor while growing if it is `noexcept`, and otherwise it copies, to keep its strong guarantee.
+- Now: Stable and important. It is also an operator, so `noexcept(expr)` asks whether an expression can throw. Since C++17 it is part of the function's type.
+
+Usage: a specifier, a conditional specifier, and the operator.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+struct Buffer {
+    std::string data;
+
+    Buffer(Buffer&& other) noexcept : data(std::move(other.data)) {}   // vector will now move us
+    Buffer(const Buffer&) = default;
+    Buffer() = default;
+};
+
+void log(const char* text) noexcept {                  // specifier: promises not to throw
+    std::cout << text << '\n';
+}
+
+template <class T>
+void swap_values(T& a, T& b) noexcept(noexcept(T(std::move(a)))) {   // conditional
+    T tmp(std::move(a));
+    a = std::move(b);
+    b = std::move(tmp);
+}
+
+int main() {
+    log("hi");
+    std::cout << std::boolalpha;
+    std::cout << noexcept(log("x")) << '\n';                 // true: the operator
+    std::cout << noexcept(std::string().at(0)) << '\n';      // false: at() can throw
+}
+```
+
+### `static_assert`
+
+- First: C++11 (proposal N1720).
+- Why: A check that happens at compile time, with a message. Before it, people used tricks like `BOOST_STATIC_ASSERT` and negative array sizes.
+- Now: C++17 made the message optional. C++26 allows the message to be computed by a constant expression. C11 added `_Static_assert` and C23 made `static_assert` a keyword.
+
+Usage: check assumptions about the platform and about your own templates.
+
+```cpp
+#include <cstdint>
+#include <type_traits>
+
+static_assert(sizeof(void*) >= 4, "this code needs at least 32-bit pointers");
+static_assert(sizeof(std::int32_t) == 4);                     // C++17: message is optional
+
+template <class T>
+struct Slot {
+    static_assert(std::is_trivially_copyable_v<T>, "Slot only stores trivially copyable types");
+    T value;
+};
+
+constexpr int limit = 8;
+static_assert(limit % 2 == 0, "limit must be even");
+
+int main() {
+    Slot<int> ok{5};                    // fine
+    // Slot<std::string> bad;           // error: the message above is printed at compile time
+    return ok.value;
+}
+```
+
+### `contract_assert`
+
+- First: C++26 (proposal P2900).
+- Why: Contracts let you write preconditions and postconditions on functions and check conditions inside them, as a language feature, not as a macro. The name is `contract_assert` and not `assert` because `assert` is already a macro from `<cassert>`, and a macro would clash.
+- Now: This is the youngest keyword in the language, and the most controversial. An earlier contracts design was added to C++20's draft in 2018 and removed in 2019. For C++26 the committee kept contracts despite objections, including a vote that was not unanimous. The syntax uses two contextual words, `pre` and `post`, plus the new keyword.
+
+Usage: a precondition, a postcondition, and an assertion in the middle of a function.
+
+```cpp
+#include <cmath>
+
+double safe_sqrt(double x)
+    pre (x >= 0)                          // checked when the function is called
+    post (r : r >= 0)                     // checked when it returns; `r` names the result
+{
+    double result = std::sqrt(x);
+    contract_assert (result * result <= x * 1.0000001);   // checked right here
+    return result;
+}
+
+int main() {
+    return static_cast<int>(safe_sqrt(16.0));   // 4
+    // safe_sqrt(-1.0);                         // violates the precondition
+}
+```
+
+According to Herb Sutter's trip reports, GCC had contracts merged in its development branch by March 2026, and the November 2026 meeting added a way to mark assertions as "always enforce" using a label syntax. As this is still settling, check the current ISO status before depending on exact details.
+
+## Namespaces and modules
+
+### `namespace`
+
+- First: C++98. The committee adopted it in the early 1990s, after a proposal from Stroustrup.
+- Why: Everything in C lived in one global namespace, so large programs collided constantly. Namespaces fixed that, and `std` is the best example.
+- Now: Stable, and extended. C++11 added `inline namespace`, C++17 added `namespace A::B { }`, and unnamed namespaces still replace file-scope `static` for most people.
+
+Usage: a named namespace, nesting, an alias, and an unnamed namespace.
+
+```cpp
+#include <iostream>
+
+namespace shapes {
+    double area(double side) { return side * side; }
+}
+
+namespace company::graphics {                      // C++17: nested definition in one line
+    inline const char* version() { return "2.1"; }
+}
+
+namespace {                                        // unnamed: private to this file
+    int secret_counter = 0;
+}
+
+namespace gfx = company::graphics;                 // alias
+
+int main() {
+    ++secret_counter;
+    std::cout << shapes::area(3) << ' ' << gfx::version() << '\n';   // 9 2.1
+}
+```
+
+### `export`
+
+- First: C++98, as `export template`, meant to allow template definitions to live in a separate source file.
+- Why: Compile-time and header hygiene. It looked good on paper.
+- Now: This is the strangest history in the list. Only one compiler front end (EDG) ever implemented it, and it proved costly and not very useful. It was removed in C++11 but the word was kept reserved. Then in C++20 it was reused for modules, in `export module` and `export` declarations. Same word, completely different meaning.
+
+Usage: the C++20 module meaning, shown as two files. (File extensions for module interfaces differ by compiler: `.cppm`, `.ixx` or `.ccm`.)
+
+```cpp
+// math.cppm  (a module interface unit)
+export module math;
+
+export int add(int a, int b) {              // exported: visible to importers
+    return a + b;
+}
+
+int helper() { return 1; }                  // not exported: stays private to the module
+
+export namespace geometry {                 // exports a whole namespace
+    constexpr double pi = 3.141592653589793;
+}
+```
+
+```cpp
+// main.cpp
+import math;                                // no #include needed
+#include <iostream>
+
+int main() {
+    std::cout << add(2, 3) << ' ' << geometry::pi << '\n';
+    // helper();                            // error: not exported
+}
+```
+
+The old meaning, for the record, looked like this. No mainstream compiler accepts it today.
+
+```cpp
+// C++98 only, never widely implemented:
+// export template <class T> T largest(T a, T b);
+```
+
+## Coroutines
+
+### `co_await`, `co_return` and `co_yield`
+
+- First: C++20, derived from the Coroutines Technical Specification. Microsoft's earlier experiment (by Gor Nishanov and others) used `await`, and the `co_` prefix was chosen so that the new words would not break existing code that already used names like `yield` or `await`.
+- Why: Functions that can pause and resume without needing a thread per task. Writing asynchronous code and generators becomes linear instead of callback-shaped.
+- Now: Stable at the language level, but the coroutine machinery is low-level. You need a `promise_type`, and the usable layer comes from libraries. C++23 added `std::generator`, and C++26 adds `std::execution` for structured asynchronous work.
+
+Usage, part one: `co_yield` through the C++23 library type, which hides all the machinery.
+
+```cpp
+#include <generator>
+#include <iostream>
+
+std::generator<int> count_up(int limit) {
+    for (int i = 1; i <= limit; ++i) {
+        co_yield i;                         // pause here, hand `i` to the caller
+    }
+}
+
+int main() {
+    for (int n : count_up(4)) {
+        std::cout << n << ' ';              // 1 2 3 4
+    }
+    std::cout << '\n';
+}
+```
+
+Usage, part two: `co_await` and `co_return` with a minimal hand-written coroutine type. This is the bare minimum the compiler needs, which is why most people use a library for it.
+
+```cpp
+#include <coroutine>
+#include <iostream>
+
+struct Task {
+    struct promise_type {
+        Task get_return_object() { return {}; }
+        std::suspend_never initial_suspend() noexcept { return {}; }
+        std::suspend_never final_suspend() noexcept { return {}; }
+        void return_void() {}
+        void unhandled_exception() {}
+    };
+};
+
+Task demo() {
+    std::cout << "before\n";
+    co_await std::suspend_never{};          // an awaitable that decides not to pause
+    std::cout << "after\n";
+    co_return;                              // finishes the coroutine
+}
+
+int main() {
+    demo();
+}
+```
+
+## Inline assembly
+
+### `asm`
+
+- First: Very early C++ (the standard formalised it in C++98).
+- Why: To embed assembly language directly.
+- Now: The standard only says the meaning is implementation-defined and conditionally supported. In practice, compilers have their own syntax, such as GCC's extended `asm`, and intrinsics are usually the better choice.
+
+Usage: GCC and Clang syntax on x86-64. MSVC does not support inline assembly for 64-bit targets.
+
+```cpp
+#include <iostream>
+
+int add_with_asm(int a, int b) {
+    asm("addl %1, %0"                        // the instruction template
+        : "+r"(a)                            // output: a is read and written
+        : "r"(b));                           // input: b in any register
+    return a;
+}
+
+int main() {
+    asm volatile("nop");                     // a plain instruction the compiler must not remove
+    std::cout << add_with_asm(40, 2) << '\n';   // 42
+}
+```
+
+## The alternative tokens
+
+These eleven words exist because some keyboards and character sets in the 1980s and 1990s did not have `&`, `|`, `~`, `!` or `^`. C95 provided them as macros in `<iso646.h>`, and C++98 made them real tokens. They have been there ever since, and none of them has changed.
+
+- `and` is `&&`
+- `and_eq` is `&=`
+- `bitand` is `&`
+- `bitor` is `|`
+- `compl` is `~`
+- `not` is `!`
+- `not_eq` is `!=`
+- `or` is `||`
+- `or_eq` is `|=`
+- `xor` is `^`
+- `xor_eq` is `^=`
+
+Two notes on their status. First, `<ciso646>` was removed in C++20, since the words are always available. Second, MSVC historically only recognised them with `/permissive-` or by including `<iso646.h>`, so code using them can behave differently across compilers. Trigraphs, a related old trick, were removed in C++17.
+
+Usage: every one of them, next to its symbol form.
+
+```cpp
+#include <iostream>
+
+int main() {
+    bool done = false;
+    unsigned flags = 0b0101;
+
+    // logical: and, or, not, not_eq
+    if (not done and (flags != 0 or done)) {            // !done && (flags != 0 || done)
+        std::cout << "working\n";
+    }
+    if (flags not_eq 7) {                               // flags != 7
+        std::cout << "not 7\n";
+    }
+
+    // bitwise: bitand, bitor, xor, compl
+    unsigned a = flags bitand 0b0011;                   // flags & 0b0011   -> 0b0001
+    unsigned b = flags bitor 0b1000;                    // flags | 0b1000   -> 0b1101
+    unsigned c = flags xor 0b1111;                      // flags ^ 0b1111   -> 0b1010
+    unsigned d = compl flags bitand 0xF;                // ~flags & 0xF     -> 0b1010
+
+    // compound assignment: and_eq, or_eq, xor_eq
+    flags and_eq 0b0110;                                // flags &= 0b0110  -> 0b0100
+    flags or_eq  0b0001;                                // flags |= 0b0001  -> 0b0101
+    flags xor_eq 0b1111;                                // flags ^= 0b1111  -> 0b1010
+
+    std::cout << a << ' ' << b << ' ' << c << ' ' << d << ' ' << flags << '\n';
+}
+```
+
+## Words that look like keywords but are not
+
+Some words have special meaning only in specific positions. They are called identifiers with special meaning (contextual keywords), and you can still use them as normal names elsewhere.
+
+- `final` and `override`: C++11. They are contextual so that old code with variables of those names still compiles.
+- `import` and `module`: C++20, for modules.
+- `pre` and `post`: C++26, for contracts.
+
+Usage: each of them in its job, and as an ordinary variable name where that is still legal.
+
+```cpp
+struct Base {
+    virtual void run() {}
+    virtual void stop() {}
+};
+
+struct Derived final : Base {                  // `final` on a class: nobody may derive from Derived
+    void run() override {}                     // `override`: the compiler checks this really overrides
+    void stop() final {}                       // `final` on a function: no further overrides
+};
+
+// Contextual means these are still usable as plain names in normal code:
+int override = 1;                              // legal, if unwise
+int final = 2;
+
+// For modules, `module` and `import` are only special at the start of a declaration:
+//     export module shapes;
+//     import std;
+
+// For contracts (C++26), `pre` and `post` follow a function declarator:
+//     int next(int x) pre (x < 1000) post (r : r > x);
+int pre = 3;                                   // still a valid variable name
+```
+
+Reflection in C++26 is interesting here, because it did not add a keyword at all. It uses the operator `^^` to turn code into a value, and `[: :]` to splice it back into code, instead of the `reflexpr` keyword used by the earlier Reflection Technical Specification.
+
+You may also see `atomic_cancel`, `atomic_commit`, `atomic_noexcept`, `synchronized` and `reflexpr` on some lists. They belong to Technical Specifications, not to the standard, so they are not reserved in C++26.
+
+## What the whole list tells you
+
+> A keyword is a promise the language makes for decades, so the committee spends years being careful about each new one.
+
+If you look at the full story, a few patterns appear:
+
+- Most of the core came from C, and C++ then returned the favour by giving C `const`, `void`, `inline`, and later `bool`, `nullptr`, `auto`, `static_assert` and `constexpr`.
+- When a new word would break existing code, the committee uses a trick: a prefix (`co_`), a contextual meaning (`final`, `pre`), or an operator (`^^`).
+- Words are rarely removed. `register` and `export` show the pattern: the meaning goes away, the reservation stays, and sometimes the word is reborn with a new job.
+- Several features had to try twice before they landed: concepts, contracts and `export`.
+
+## The complete checklist
+
+If you want one list to tick off as you study, here are all 93, in alphabetical order.
+
+```text
+alignas  alignof  and  and_eq  asm  auto  bitand  bitor  bool  break
+case  catch  char  char16_t  char32_t  char8_t  class  compl  concept  const
+const_cast  consteval  constexpr  constinit  continue  contract_assert
+co_await  co_return  co_yield  decltype  default  delete  do  double
+dynamic_cast  else  enum  explicit  export  extern  false  float  for  friend
+goto  if  inline  int  long  mutable  namespace  new  noexcept  not  not_eq
+nullptr  operator  or  or_eq  private  protected  public  register
+reinterpret_cast  requires  return  short  signed  sizeof  static
+static_assert  static_cast  struct  switch  template  this  thread_local
+throw  true  try  typedef  typeid  typename  union  unsigned  using
+virtual  void  volatile  wchar_t  while  xor  xor_eq
+```
+
+The language will keep changing, and C++29 work has already started. When it does, the best way to keep up is to read the official papers, and to check a reference such as [cppreference](https://en.cppreference.com/w/cpp/keyword) or the [ISO C++ site](https://isocpp.org/std/the-standard) whenever one of these details matters to your code.
