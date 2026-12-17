@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/metadata";
 const staticRoutes = [
   { path: "/", priority: 1, changeFrequency: "monthly" as const },
   { path: "/writing", priority: 0.85, changeFrequency: "weekly" as const },
+  { path: "/watchlog", priority: 0.75, changeFrequency: "monthly" as const },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
